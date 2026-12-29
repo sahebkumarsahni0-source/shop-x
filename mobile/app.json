@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "ShopX",
+    "icon": "./assets/icon.png",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#FFFFFF" },
+    "slug": "shopx-ecommerce",
+    "version": "2.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.pixoratech.shopx",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#FFFFFF" },
+      "versionCode": 2,
+      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "READ_MEDIA_IMAGES"]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ShopX needs photo access for AI Virtual Try-On and Foot Size Scanner.",
+          "cameraPermission": "ShopX needs camera access to scan your foot size and try on clothes."
+        }
+      ]
+    ]
+  }
+}

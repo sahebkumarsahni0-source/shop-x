@@ -1,0 +1,26 @@
+export const STRINGS = {
+  en: {
+    deliverTo: "Deliver to (2-Day SLA)",
+    searchPh: "Search for products, food, brands...",
+    bestOffers: "Best Offers",
+    buyNow: "Buy Now",
+    myOrders: "My Orders & Delivery OTP",
+    whatsappHelp: "💬 Help on WhatsApp",
+    referEarn: "🎁 Refer & Earn 25 Coins",
+    reviews: "Customer Reviews",
+    writeReview: "Submit Review",
+    privacy: "Privacy Policy",
+  },
+  hi: {
+    deliverTo: "डिलीवरी पता (2-दिन एक्सप्रेस)",
+    searchPh: "प्रोडक्ट, खाना, ब्रांड खोजें...",
+    bestOffers: "बेस्ट ऑफर्स",
+    buyNow: "अभी खरीदें",
+    myOrders: "मेरे ऑर्डर और डिलीवरी OTP",
+    whatsappHelp: "💬 WhatsApp पर मदद लें",
+    referEarn: "🎁 रेफर करें और 25 कॉइन पाएं",
+    reviews: "ग्राहकों के रिव्यू",
+    writeReview: "रिव्यू सबमिट करें",
+    privacy: "प्राइवेसी पॉलिसी",
+  },
+};
