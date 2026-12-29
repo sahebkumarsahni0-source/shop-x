@@ -1,3 +1,4 @@
+import secrets
 import random
 from datetime import timedelta
 from decimal import Decimal
@@ -97,6 +98,8 @@ def register_view(request):
         first_name=request.data.get("full_name", "ShopX User"),
         role=role,
         shop_name=request.data.get("shop_name", ""),
+        assigned_block=request.data.get("assigned_block", "Motihari"),
+        vehicle_number=request.data.get("vehicle_number", ""),
         password=password,
     )
     return Response(_tokens_for_user(user), status=201)
@@ -125,12 +128,17 @@ def home_feed(request):
     best_offers = Product.objects.filter(is_approved=True, is_best_offer=True)[:10]
     flash_deals = Product.objects.filter(is_approved=True, is_flash_deal=True)[:10]
     trending = Product.objects.filter(is_approved=True).order_by("-review_count")[:12]
+    all_products = Product.objects.filter(is_approved=True).order_by("-created_at")[:120]
+    setting = PlatformSetting.get_solo()
     return Response({
         "banners": HomeBannerSerializer(banners, many=True).data,
         "categories": CategorySerializer(categories, many=True).data,
         "best_offers": ProductSerializer(best_offers, many=True).data,
         "flash_deals": ProductSerializer(flash_deals, many=True).data,
         "trending": ProductSerializer(trending, many=True).data,
+        "all_products": ProductSerializer(all_products, many=True).data,
+        "company_upi_id": setting.company_upi_id,
+        "company_upi_name": setting.company_upi_name,
     })
 
 
@@ -578,7 +586,7 @@ def verify_phone_otp_view(request):
             phone=phone,
             first_name=request.data.get("full_name", "ShopX User"),
             role=role,
-            password=__import__("secrets").token_urlsafe(16),
+            password=secrets.token_urlsafe(16),
         )
     return Response(_tokens_for_user(user))
 
@@ -622,7 +630,7 @@ def google_login_view(request):
             shop_name=request.data.get("shop_name", "") or (f"{info.get('name', 'ShopX')} Store" if is_seller else ""),
             is_verified_seller=False,
             seller_approval_status="PENDING" if is_seller else "APPROVED",
-            password=__import__("secrets").token_urlsafe(16),
+            password=secrets.token_urlsafe(16),
         )
         if is_seller:
             SellerWallet.objects.get_or_create(seller=user)
@@ -748,3 +756,53 @@ def apply_referral_view(request):
     request.user.reward_coins += 25
     request.user.save()
     return Response({"credited_coins": 25, "your_coins": request.user.reward_coins})
+
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated])
+def cancel_order_view(request, order_id):
+    """Allows customer to cancel an order before delivery."""
+    order = Order.objects.filter(pk=order_id, customer=request.user).first()
+    if not order:
+        return Response({"error": "Order not found"}, status=404)
+    if order.status in ("DELIVERED", "CANCELLED"):
+        return Response({"error": f"Cannot cancel order in {order.status} state"}, status=400)
+    order.status = "CANCELLED"
+    order.failed_reason = str(request.data.get("reason", "Cancelled by customer"))[:200]
+    order.save()
+    send_event_notification(
+        request.user,
+        "ORDER_CONFIRMED",
+        f"Order Cancelled #{order.order_number}",
+        "Your order has been cancelled successfully.",
+        order=order,
+    )
+    return Response(CustomerOrderSerializer(order).data)
+
+
+@api_view(["POST"])
+@permission_classes([permissions.IsAuthenticated])
+def seller_apply_view(request):
+    """Allows any logged-in Customer to apply for a ShopX Seller account (enters Admin Approval Queue)."""
+    u = request.user
+    shop_name = str(request.data.get("shop_name", "")).strip()
+    if not shop_name:
+        return Response({"error": "Shop Name is required"}, status=400)
+    if u.role != "ADMIN":
+        u.role = "SELLER"
+        if u.seller_approval_status != "APPROVED":
+            u.seller_approval_status = "PENDING"
+            u.is_verified_seller = False
+    u.shop_name = shop_name
+    for field in ("shop_address", "gst_number", "bank_account", "ifsc_code", "phone"):
+        if field in request.data and request.data.get(field) is not None:
+            setattr(u, field, str(request.data.get(field)).strip())
+    u.save()
+    SellerWallet.objects.get_or_create(seller=u)
+    send_event_notification(
+        u,
+        "ORDER_CONFIRMED",
+        "Seller Application Submitted",
+        f"Your seller store '{u.shop_name}' has been submitted for Admin approval.",
+    )
+    return Response({"user": UserSerializer(u).data, "status": u.seller_approval_status})

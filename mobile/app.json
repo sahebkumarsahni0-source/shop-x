@@ -2,25 +2,58 @@
   "expo": {
     "name": "ShopX",
     "icon": "./assets/icon.png",
-    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#FFFFFF" },
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
     "slug": "shopx-ecommerce",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "android": {
       "package": "com.pixoratech.shopx",
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#FFFFFF" },
-      "versionCode": 2,
-      "permissions": ["CAMERA", "READ_EXTERNAL_STORAGE", "READ_MEDIA_IMAGES"]
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FFFFFF"
+      },
+      "versionCode": 3,
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "READ_MEDIA_IMAGES"
+      ]
     },
     "plugins": [
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "kotlinVersion": "1.9.25",
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 35,
+            "buildToolsVersion": "35.0.0"
+          }
+        }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.26339992992-0abgl9td5t9fj0irgks9d917dc7l0098"
+        }
+      ],
+      [
         "expo-image-picker",
         {
-          "photosPermission": "ShopX needs photo access for AI Virtual Try-On and Foot Size Scanner.",
-          "cameraPermission": "ShopX needs camera access to scan your foot size and try on clothes."
+          "photosPermission": "ShopX needs photo access for AI Virtual Trial Room, Foot Size Scanner, and Seller product photos.",
+          "cameraPermission": "ShopX needs camera access to scan your foot size, try on outfits, and add product photos."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "218ac586-f877-46ed-8a88-4d68baada8aa"
+      }
+    }
   }
 }

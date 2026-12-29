@@ -1,10 +1,11 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// Paste your live Voroa backend URL here after GitHub deploy:
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "http://10.0.2.2:8000/api";
+// Live Voroa production backend URL
+export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "https://shopx-api.onvoroa.com/api";
+export const SITE_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, "");
 
-export const api = axios.create({ baseURL: API_BASE_URL, timeout: 15000 });
+export const api = axios.create({ baseURL: API_BASE_URL, timeout: 35000 });
 
 api.interceptors.request.use(async (config) => {
   const token = await AsyncStorage.getItem("shopx_token");

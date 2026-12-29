@@ -3,65 +3,95 @@ from django.http import HttpResponse
 
 def delivery_partner_web_app(request):
     """
-    Mobile-first Delivery Partner Web Portal hosted directly at /delivery/ on Voroa.
-    Zero extra hosting needed — works in Chrome on any Android phone (Add to Home Screen).
+    Mobile-first Delivery Partner & Staff Web Portal hosted directly at /delivery/ on Voroa.
+    Supports Login + Delivery/Staff ID Registration (Admin creation is strictly blocked;
+    Admin uses Login-only portal at /admin-portal/).
     """
     html = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-<title>ShopX Delivery Partner Portal</title>
+<title>ShopX Delivery &amp; Staff Portal</title>
 <style>
-  :root { --p:#1565FF; --pd:#1D4ED8; --bg:#F5F7FA; --card:#FFFFFF; --txt:#111827; --mut:#6B7280; --ok:#16A34A; --warn:#D97706; --err:#EF4444; }
+  :root { --p:#1565FF; --pd:#1D4ED8; --gold:#FACC15; --bg:#F3F7FF; --card:#FFFFFF; --txt:#0F172A; --mut:#64748B; --ok:#16A34A; --warn:#D97706; --err:#DC2626; }
   * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
-  body { margin:0; background:var(--bg); color:var(--txt); padding-bottom:40px; }
-  .topbar { background:linear-gradient(135deg,#1565FF,#1D4ED8); color:#fff; padding:16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:20; }
-  .topbar h1 { margin:0; font-size:18px; font-weight:800; }
-  .topbar small { display:block; font-size:11px; opacity:.88; }
+  body { margin:0; background:var(--bg); color:var(--txt); padding-bottom:44px; }
+  .topbar { background:linear-gradient(135deg,#1565FF,#1D4ED8); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:20; box-shadow:0 4px 14px rgba(21,101,255,.22); }
+  .topbar h1 { margin:0; font-size:17px; font-weight:800; }
+  .topbar small { display:block; font-size:11px; opacity:.9; margin-top:2px; }
   .wrap { max-width:540px; margin:0 auto; padding:14px; }
   .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
-  .kpi { background:var(--card); border-radius:14px; padding:12px 8px; text-align:center; box-shadow:0 1px 4px rgba(0,0,0,.05); }
+  .kpi { background:var(--card); border-radius:14px; padding:12px 8px; text-align:center; box-shadow:0 2px 8px rgba(21,101,255,.06); border:1px solid #DBEAFE; }
   .kpi b { display:block; font-size:18px; color:var(--p); }
-  .kpi span { font-size:11px; color:var(--mut); }
+  .kpi span { font-size:11px; color:var(--mut); font-weight:600; }
   .tabs { display:flex; gap:8px; margin-bottom:12px; }
-  .tab { flex:1; border:1px solid #E5E7EB; background:#fff; padding:10px; border-radius:10px; font-weight:700; font-size:12px; cursor:pointer; }
-  .tab.active { background:var(--p); color:#fff; border-color:var(--p); }
-  .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 5px rgba(0,0,0,.06); border:1px solid #EEF2F7; }
+  .tab { flex:1; border:1px solid #DBEAFE; background:#fff; padding:10px; border-radius:12px; font-weight:800; font-size:12px; cursor:pointer; color:#334155; }
+  .tab.active { background:var(--p); color:#fff; border-color:var(--p); box-shadow:0 3px 10px rgba(21,101,255,.22); }
+  .card { background:var(--card); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 2px 10px rgba(15,23,42,.06); border:1px solid #E2E8F0; }
   .row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .badge { font-size:11px; font-weight:800; padding:4px 8px; border-radius:20px; background:#EFF6FF; color:var(--pd); }
+  .badge { font-size:11px; font-weight:800; padding:4px 9px; border-radius:20px; background:#EFF6FF; color:var(--pd); }
   .badge.ok { background:#DCFCE7; color:#15803D; }
   .badge.food { background:#FEF3C7; color:#B45309; }
-  .addr { background:#F8FAFC; border-radius:10px; padding:10px; margin:10px 0; font-size:13px; line-height:1.45; }
+  .addr { background:#F8FAFC; border-radius:12px; padding:11px; margin:10px 0; font-size:13px; line-height:1.5; border:1px solid #EEF2F7; }
   .actions { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
-  .btn { flex:1; border:none; border-radius:10px; padding:10px 12px; font-weight:800; font-size:13px; cursor:pointer; text-align:center; text-decoration:none; }
+  .btn { flex:1; border:none; border-radius:11px; padding:11px 12px; font-weight:800; font-size:13px; cursor:pointer; text-align:center; text-decoration:none; }
   .btn.p { background:var(--p); color:#fff; }
   .btn.ok { background:var(--ok); color:#fff; }
   .btn.soft { background:#EFF6FF; color:var(--pd); }
   .btn.warn { background:#FEF3C7; color:#B45309; }
   .btn.err { background:#FEE2E2; color:#B91C1C; }
-  input, select { width:100%; padding:10px 12px; border:1px solid #D1D5DB; border-radius:10px; font-size:14px; margin-top:8px; }
-  .qrbox { background:#EFF6FF; border:1px dashed var(--p); border-radius:12px; padding:12px; text-align:center; margin-top:10px; }
+  input, select { width:100%; padding:11px 12px; border:1px solid #CBD5E1; border-radius:11px; font-size:14px; margin-top:8px; background:#fff; }
+  .qrbox { background:#EFF6FF; border:1.5px dashed var(--p); border-radius:12px; padding:12px; text-align:center; margin-top:10px; }
   .qrbox img { width:170px; height:170px; border-radius:10px; background:#fff; padding:6px; }
+  .otp-hint { background:#FEFCE8; border:1px solid #FDE047; color:#854D0E; padding:9px 11px; border-radius:10px; font-size:12px; font-weight:700; margin-top:8px; }
+  .footer-link { text-align:center; margin-top:18px; font-size:12px; color:var(--mut); }
+  .footer-link a { color:var(--p); font-weight:800; text-decoration:none; }
   .hidden { display:none; }
 </style>
 </head>
 <body>
 <div class="topbar">
   <div>
-    <div style="display:flex;align-items:center;gap:8px"><img src="/static/core/shopx_logo.png" alt="ShopX" style="height:30px;background:#fff;padding:2px 6px;border-radius:6px" /><h1>Delivery Partner</h1></div>
+    <div style="display:flex;align-items:center;gap:8px"><img src="/static/core/shopx_logo.png" alt="ShopX" style="height:30px;background:#fff;padding:2px 6px;border-radius:7px" /><h1>Delivery &amp; Staff Portal</h1></div>
     <small id="subInfo">Motihari 2-Day &amp; Bijulpur 1-Hr Express</small>
   </div>
-  <button class="btn soft" style="flex:0;padding:8px 12px" onclick="loadDashboard()">↻ Refresh</button>
+  <div style="display:flex;gap:6px">
+    <button class="btn soft" style="flex:0;padding:8px 10px" onclick="loadDashboard()">↻</button>
+    <button id="logoutBtn" class="btn err hidden" style="flex:0;padding:8px 10px" onclick="doLogout()">Exit</button>
+  </div>
 </div>
 
 <div class="wrap">
-  <div id="loginBox" class="card">
-    <h3 style="margin:0 0 6px">Delivery Boy Login</h3>
-    <p style="margin:0 0 10px;font-size:12px;color:var(--mut)">Default test: <b>delivery@shopx.in</b> / <b>delivery123</b></p>
-    <input id="loginId" placeholder="Phone or Email" value="delivery@shopx.in" />
-    <input id="loginPwd" type="password" placeholder="Password" value="delivery123" />
-    <button class="btn p" style="width:100%;margin-top:10px" onclick="doLogin()">Login to Delivery Portal</button>
+  <div id="authBox" class="card">
+    <div class="tabs">
+      <button id="atLogin" class="tab active" onclick="setAuthTab('LOGIN')">Staff / Delivery Login</button>
+      <button id="atReg" class="tab" onclick="setAuthTab('REGISTER')">Create Delivery / Staff ID</button>
+    </div>
+
+    <div id="loginForm">
+      <h3 style="margin:0 0 4px">Delivery &amp; Staff Login</h3>
+      <p style="margin:0 0 10px;font-size:12px;color:var(--mut)">Login with your Delivery Partner or Staff ID.</p>
+      <input id="loginId" placeholder="Phone or Email" />
+      <input id="loginPwd" type="password" placeholder="Password" />
+      <button class="btn p" style="width:100%;margin-top:12px" onclick="doLogin()">Login to Portal →</button>
+    </div>
+
+    <div id="regForm" class="hidden">
+      <h3 style="margin:0 0 4px">Create Delivery / Staff Account</h3>
+      <p style="margin:0 0 10px;font-size:12px;color:var(--mut)">Register as ShopX Delivery Partner or Field Staff (Admin IDs cannot be created here).</p>
+      <input id="rName" placeholder="Full Name *" />
+      <input id="rPhone" placeholder="Mobile Number *" />
+      <input id="rEmail" placeholder="Email Address *" />
+      <input id="rBlock" placeholder="Assigned Area / Block (e.g. Motihari / Bijulpur)" value="Motihari" />
+      <input id="rVehicle" placeholder="Vehicle Number (Optional, e.g. BR05AB1234)" />
+      <input id="rPwd" type="password" placeholder="Create Password *" />
+      <button class="btn ok" style="width:100%;margin-top:12px" onclick="doRegister()">Create Delivery / Staff ID →</button>
+    </div>
+
+    <div class="footer-link">
+      Are you ShopX Super Admin? <a href="/admin-portal/">Admin Login Only →</a>
+    </div>
   </div>
 
   <div id="dashBox" class="hidden">
@@ -73,10 +103,14 @@ def delivery_partner_web_app(request):
 
     <div class="tabs">
       <button id="tActive" class="tab active" onclick="setTab('ACTIVE')">Active Orders</button>
-      <button id="tDone" class="tab" onclick="setTab('DONE')">Received / Completed</button>
+      <button id="tDone" class="tab" onclick="setTab('DONE')">Delivered / Completed</button>
     </div>
 
     <div id="ordersList"></div>
+
+    <div class="footer-link">
+      ShopX Super Admin Portal: <a href="/admin-portal/">Open Admin Login →</a>
+    </div>
   </div>
 </div>
 
@@ -84,6 +118,13 @@ def delivery_partner_web_app(request):
 let TOKEN = localStorage.getItem("shopx_delivery_token") || "";
 let STATE = { orders: [], company_upi_id: "shopx@upi", company_upi_name: "ShopX Motihari", cash_in_hand: 0, total_earnings: 0 };
 let TAB = "ACTIVE";
+
+function setAuthTab(mode) {
+  document.getElementById("atLogin").classList.toggle("active", mode === "LOGIN");
+  document.getElementById("atReg").classList.toggle("active", mode === "REGISTER");
+  document.getElementById("loginForm").classList.toggle("hidden", mode !== "LOGIN");
+  document.getElementById("regForm").classList.toggle("hidden", mode !== "REGISTER");
+}
 
 async function apiFetch(path, opts = {}) {
   const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
@@ -98,22 +139,61 @@ async function doLogin() {
   try {
     const identifier = document.getElementById("loginId").value.trim();
     const password = document.getElementById("loginPwd").value.trim();
+    if (!identifier || !password) return alert("Phone/Email aur Password dalein");
     const data = await apiFetch("/api/auth/login/", { method: "POST", body: JSON.stringify({ identifier, password }) });
     TOKEN = data.access;
     localStorage.setItem("shopx_delivery_token", TOKEN);
-    document.getElementById("loginBox").classList.add("hidden");
-    document.getElementById("dashBox").classList.remove("hidden");
     loadDashboard();
   } catch (e) {
     alert(e.message);
   }
 }
 
+async function doRegister() {
+  try {
+    const full_name = document.getElementById("rName").value.trim();
+    const phone = document.getElementById("rPhone").value.trim();
+    const email = document.getElementById("rEmail").value.trim();
+    const assigned_block = document.getElementById("rBlock").value.trim();
+    const vehicle_number = document.getElementById("rVehicle").value.trim();
+    const password = document.getElementById("rPwd").value.trim();
+    if (!full_name || !phone || !password) return alert("Name, Phone aur Password zaroori hai");
+    const data = await apiFetch("/api/auth/register/", {
+      method: "POST",
+      body: JSON.stringify({
+        username: email || phone,
+        email,
+        phone,
+        full_name,
+        assigned_block,
+        vehicle_number,
+        password,
+        role: "DELIVERY",
+      }),
+    });
+    TOKEN = data.access;
+    localStorage.setItem("shopx_delivery_token", TOKEN);
+    alert("Delivery / Staff ID created! Welcome to ShopX.");
+    loadDashboard();
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+function doLogout() {
+  TOKEN = "";
+  localStorage.removeItem("shopx_delivery_token");
+  document.getElementById("authBox").classList.remove("hidden");
+  document.getElementById("dashBox").classList.add("hidden");
+  document.getElementById("logoutBtn").classList.add("hidden");
+}
+
 async function loadDashboard() {
   try {
     STATE = await apiFetch("/api/delivery-boy/dashboard/");
-    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("authBox").classList.add("hidden");
     document.getElementById("dashBox").classList.remove("hidden");
+    document.getElementById("logoutBtn").classList.remove("hidden");
     const delivered = (STATE.orders || []).filter(o => o.status === "DELIVERED").length;
     document.getElementById("kDelivered").innerText = delivered;
     document.getElementById("kEarn").innerText = "₹" + (STATE.total_earnings || 0);
@@ -121,6 +201,7 @@ async function loadDashboard() {
     renderOrders();
   } catch (e) {
     console.error(e);
+    if (TOKEN) doLogout();
   }
 }
 
@@ -158,7 +239,7 @@ function togglePodMode(orderId, amount) {
 
 function submitDelivery(orderId, isPod) {
   const otp = (document.getElementById("otp_" + orderId)?.value || "").trim();
-  if (otp.length < 4) return alert("Customer ka 4-digit In-App OTP dalein!");
+  if (otp.length < 4) return alert("Customer ke My Orders me dikhne wala 4-digit OTP dalein!");
   const pod_collection_mode = isPod ? (document.getElementById("mode_" + orderId)?.value || "CASH") : "NONE";
   const pod_upi_utr = isPod ? (document.getElementById("utr_" + orderId)?.value || "").trim() : "";
   updateStatus(orderId, "DELIVERED", { otp, pod_collection_mode, pod_upi_utr });
@@ -214,12 +295,13 @@ function renderOrders() {
               <input id="utr_${o.id}" placeholder="Enter UPI UTR / Reference No." />
             </div>
           ` : ""}
-          <input id="otp_${o.id}" type="number" placeholder="Enter Customer 4-Digit In-App OTP" />
+          <div class="otp-hint">🔐 Ask customer for the 4-digit Delivery OTP shown inside their ShopX App → My Orders screen.</div>
+          <input id="otp_${o.id}" type="number" placeholder="Enter Customer 4-Digit Delivery OTP" />
           <div class="actions">
             <button class="btn ok" onclick="submitDelivery(${o.id}, ${isPod})">✓ Verify OTP &amp; Deliver</button>
             <button class="btn err" onclick="updateStatus(${o.id}, 'FAILED_ATTEMPT', {reason: prompt('Failed reason?', 'Customer unavailable') || 'Unavailable'})">✕ Failed</button>
           </div>
-        ` : `<div style="margin-top:8px;font-size:12px;color:var(--ok);font-weight:700">✓ Delivered &amp; Verified (${o.pod_collection_mode})</div>`}
+        ` : `<div style="margin-top:8px;font-size:12px;color:var(--ok);font-weight:700">✓ Delivered &amp; OTP Verified (${o.pod_collection_mode})</div>`}
       </div>
     `;
   }).join("");
