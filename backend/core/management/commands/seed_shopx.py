@@ -17,11 +17,11 @@ CATALOG_DATA = [
       "#A855F7",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "mobiles",
@@ -37,11 +37,11 @@ CATALOG_DATA = [
       "#111827",
       "#E5E7EB"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "mobiles",
@@ -57,11 +57,11 @@ CATALOG_DATA = [
       "#0F766E",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "mobiles",
@@ -76,11 +76,11 @@ CATALOG_DATA = [
       "#2563EB",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "mobiles",
@@ -96,11 +96,11 @@ CATALOG_DATA = [
       "#7C3AED",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": false
+    "is_flash_deal": True,
+    "is_best_offer": False
   },
   {
     "cat": "mobiles",
@@ -116,11 +116,11 @@ CATALOG_DATA = [
       "#0EA5E9",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "mobiles",
@@ -135,11 +135,11 @@ CATALOG_DATA = [
       "#F59E0B",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "mobiles",
@@ -155,11 +155,11 @@ CATALOG_DATA = [
       "#1D4ED8",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "women",
@@ -180,11 +180,11 @@ CATALOG_DATA = [
       "#15803D",
       "#EC4899"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "women",
@@ -203,11 +203,11 @@ CATALOG_DATA = [
       "#2563EB",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": false
+    "is_flash_deal": True,
+    "is_best_offer": False
   },
   {
     "cat": "women",
@@ -223,11 +223,11 @@ CATALOG_DATA = [
       "#1D4ED8",
       "#D97706"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "women",
@@ -247,11 +247,11 @@ CATALOG_DATA = [
       "#EC4899",
       "#38BDF8"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1618932260643-eee4a2f652a6?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "women",
@@ -269,11 +269,11 @@ CATALOG_DATA = [
       "#1E3A8A",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "women",
@@ -292,11 +292,11 @@ CATALOG_DATA = [
       "#7F1D1D",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "women",
@@ -316,11 +316,11 @@ CATALOG_DATA = [
       "#EC4899",
       "#1D4ED8"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1618932260643-eee4a2f652a6?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true
+    "is_flash_deal": True,
+    "is_best_offer": True
   },
   {
     "cat": "women",
@@ -340,11 +340,11 @@ CATALOG_DATA = [
       "#FFFFFF",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "women",
@@ -363,11 +363,11 @@ CATALOG_DATA = [
       "#15803D",
       "#D97706"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "women",
@@ -386,11 +386,11 @@ CATALOG_DATA = [
       "#111827",
       "#E5E7EB"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "men",
@@ -410,11 +410,11 @@ CATALOG_DATA = [
       "#2563EB",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "men",
@@ -433,11 +433,11 @@ CATALOG_DATA = [
       "#FFFFFF",
       "#1D4ED8"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": false
+    "is_flash_deal": True,
+    "is_best_offer": False
   },
   {
     "cat": "men",
@@ -455,11 +455,11 @@ CATALOG_DATA = [
       "#1E3A8A",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1542272604-787c3835535d?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "men",
@@ -478,11 +478,11 @@ CATALOG_DATA = [
       "#78716C",
       "#1E3A8A"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1542272604-787c3835535d?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "men",
@@ -502,11 +502,11 @@ CATALOG_DATA = [
       "#D97706",
       "#7F1D1D"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "men",
@@ -525,11 +525,11 @@ CATALOG_DATA = [
       "#374151",
       "#1D4ED8"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "men",
@@ -547,11 +547,11 @@ CATALOG_DATA = [
       "#111827",
       "#14532D"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": false
+    "is_flash_deal": True,
+    "is_best_offer": False
   },
   {
     "cat": "men",
@@ -570,11 +570,11 @@ CATALOG_DATA = [
       "#FFFFFF",
       "#EF4444"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": true,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": True,
     "thumbnail_url": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "shoes",
@@ -595,11 +595,11 @@ CATALOG_DATA = [
       "#2563EB",
       "#EF4444"
     ],
-    "supports_foot_scanner": true,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": True,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "shoes",
@@ -618,11 +618,11 @@ CATALOG_DATA = [
       "#111827",
       "#FFFFFF"
     ],
-    "supports_foot_scanner": true,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": True,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "shoes",
@@ -642,11 +642,11 @@ CATALOG_DATA = [
       "#111827",
       "#2563EB"
     ],
-    "supports_foot_scanner": true,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": True,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "shoes",
@@ -665,11 +665,11 @@ CATALOG_DATA = [
       "#1D4ED8",
       "#111827"
     ],
-    "supports_foot_scanner": true,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": True,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true
+    "is_flash_deal": True,
+    "is_best_offer": True
   },
   {
     "cat": "shoes",
@@ -687,11 +687,11 @@ CATALOG_DATA = [
       "#78350F",
       "#111827"
     ],
-    "supports_foot_scanner": true,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": True,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "shoes",
@@ -710,11 +710,11 @@ CATALOG_DATA = [
       "#111827",
       "#78350F"
     ],
-    "supports_foot_scanner": true,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": True,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "shoes",
@@ -734,11 +734,11 @@ CATALOG_DATA = [
       "#111827",
       "#2563EB"
     ],
-    "supports_foot_scanner": true,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": True,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "shoes",
@@ -757,11 +757,11 @@ CATALOG_DATA = [
       "#2563EB",
       "#E5E7EB"
     ],
-    "supports_foot_scanner": true,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": True,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "shoes",
@@ -780,11 +780,11 @@ CATALOG_DATA = [
       "#111827",
       "#EC4899"
     ],
-    "supports_foot_scanner": true,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": True,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": false
+    "is_flash_deal": True,
+    "is_best_offer": False
   },
   {
     "cat": "electronics",
@@ -799,11 +799,11 @@ CATALOG_DATA = [
       "#111827",
       "#E5E7EB"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "electronics",
@@ -819,11 +819,11 @@ CATALOG_DATA = [
       "#111827",
       "#EF4444"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "electronics",
@@ -838,11 +838,11 @@ CATALOG_DATA = [
       "#111827",
       "#2563EB"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "electronics",
@@ -858,11 +858,11 @@ CATALOG_DATA = [
       "#EF4444",
       "#2563EB"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "electronics",
@@ -876,11 +876,11 @@ CATALOG_DATA = [
     "colors": [
       "#9CA3AF"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": false
+    "is_flash_deal": True,
+    "is_best_offer": False
   },
   {
     "cat": "electronics",
@@ -895,11 +895,11 @@ CATALOG_DATA = [
       "#FFFFFF",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "electronics",
@@ -914,11 +914,11 @@ CATALOG_DATA = [
       "#111827",
       "#2563EB"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "electronics",
@@ -933,11 +933,11 @@ CATALOG_DATA = [
       "#111827",
       "#FFFFFF"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "home",
@@ -951,11 +951,11 @@ CATALOG_DATA = [
     "colors": [
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "home",
@@ -970,11 +970,11 @@ CATALOG_DATA = [
       "#9CA3AF",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true
+    "is_flash_deal": True,
+    "is_best_offer": True
   },
   {
     "cat": "home",
@@ -988,11 +988,11 @@ CATALOG_DATA = [
     "colors": [
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "home",
@@ -1007,11 +1007,11 @@ CATALOG_DATA = [
       "#2563EB",
       "#EC4899"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "home",
@@ -1025,11 +1025,11 @@ CATALOG_DATA = [
     "colors": [
       "#FFFFFF"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "home",
@@ -1044,11 +1044,11 @@ CATALOG_DATA = [
       "#FFFFFF",
       "#111827"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "beauty",
@@ -1062,11 +1062,11 @@ CATALOG_DATA = [
     "colors": [
       "#FFFFFF"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": false
+    "is_flash_deal": True,
+    "is_best_offer": False
   },
   {
     "cat": "beauty",
@@ -1080,11 +1080,11 @@ CATALOG_DATA = [
     "colors": [
       "#FFFFFF"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "beauty",
@@ -1099,11 +1099,11 @@ CATALOG_DATA = [
       "#111827",
       "#2563EB"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "beauty",
@@ -1117,11 +1117,11 @@ CATALOG_DATA = [
     "colors": [
       "#92400E"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": false
+    "is_flash_deal": False,
+    "is_best_offer": False
   },
   {
     "cat": "beauty",
@@ -1136,11 +1136,11 @@ CATALOG_DATA = [
       "#7F1D1D",
       "#EC4899"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600",
-    "is_flash_deal": false,
-    "is_best_offer": true
+    "is_flash_deal": False,
+    "is_best_offer": True
   },
   {
     "cat": "beauty",
@@ -1154,11 +1154,11 @@ CATALOG_DATA = [
     "colors": [
       "#FFFFFF"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": false
+    "is_flash_deal": True,
+    "is_best_offer": False
   }
 ]
 
@@ -1177,12 +1177,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#D97706"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1197,12 +1197,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#B45309"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1217,12 +1217,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#D97706"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1237,12 +1237,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#EF4444"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1257,12 +1257,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#EF4444"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1617622141573-2e00d8818f3f?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1277,12 +1277,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#F59E0B"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1297,12 +1297,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#F59E0B"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1317,12 +1317,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#DC2626"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1337,12 +1337,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#EF4444"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1357,12 +1357,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#DC2626"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1377,12 +1377,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#92400E"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   },
   {
     "cat": "food",
@@ -1396,12 +1396,12 @@ FOOD_CATALOG_DATA = [
     "colors": [
       "#1565FF"
     ],
-    "supports_foot_scanner": false,
-    "supports_cloth_tryon": false,
+    "supports_foot_scanner": False,
+    "supports_cloth_tryon": False,
     "thumbnail_url": "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600",
-    "is_flash_deal": true,
-    "is_best_offer": true,
-    "is_saheb_food": true
+    "is_flash_deal": True,
+    "is_best_offer": True,
+    "is_saheb_food": True
   }
 ]
 
