@@ -578,7 +578,7 @@ def verify_phone_otp_view(request):
             phone=phone,
             first_name=request.data.get("full_name", "ShopX User"),
             role=role,
-            password=User.objects.make_random_password(),
+            password=__import__("secrets").token_urlsafe(16),
         )
     return Response(_tokens_for_user(user))
 
@@ -622,7 +622,7 @@ def google_login_view(request):
             shop_name=request.data.get("shop_name", "") or (f"{info.get('name', 'ShopX')} Store" if is_seller else ""),
             is_verified_seller=False,
             seller_approval_status="PENDING" if is_seller else "APPROVED",
-            password=User.objects.make_random_password(),
+            password=__import__("secrets").token_urlsafe(16),
         )
         if is_seller:
             SellerWallet.objects.get_or_create(seller=user)
