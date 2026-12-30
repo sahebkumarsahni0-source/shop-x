@@ -19,7 +19,7 @@ CATALOG_DATA = [
     ],
     "supports_foot_scanner": False,
     "supports_cloth_tryon": False,
-    "thumbnail_url": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600",
+    "thumbnail_url": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
     "is_flash_deal": False,
     "is_best_offer": False
   },
@@ -157,7 +157,7 @@ CATALOG_DATA = [
     ],
     "supports_foot_scanner": False,
     "supports_cloth_tryon": False,
-    "thumbnail_url": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600",
+    "thumbnail_url": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600",
     "is_flash_deal": False,
     "is_best_offer": False
   },
@@ -182,7 +182,7 @@ CATALOG_DATA = [
     ],
     "supports_foot_scanner": False,
     "supports_cloth_tryon": True,
-    "thumbnail_url": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600",
+    "thumbnail_url": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",
     "is_flash_deal": False,
     "is_best_offer": True
   },
@@ -225,7 +225,7 @@ CATALOG_DATA = [
     ],
     "supports_foot_scanner": False,
     "supports_cloth_tryon": True,
-    "thumbnail_url": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600",
+    "thumbnail_url": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",
     "is_flash_deal": False,
     "is_best_offer": False
   },
@@ -365,7 +365,7 @@ CATALOG_DATA = [
     ],
     "supports_foot_scanner": False,
     "supports_cloth_tryon": True,
-    "thumbnail_url": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600",
+    "thumbnail_url": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",
     "is_flash_deal": False,
     "is_best_offer": False
   },
@@ -1259,7 +1259,7 @@ FOOD_CATALOG_DATA = [
     ],
     "supports_foot_scanner": False,
     "supports_cloth_tryon": False,
-    "thumbnail_url": "https://images.unsplash.com/photo-1617622141573-2e00d8818f3f?w=600",
+    "thumbnail_url": "https://images.unsplash.com/photo-1618932260643-eee4a2f652a6?w=600",
     "is_flash_deal": True,
     "is_best_offer": True,
     "is_saheb_food": True

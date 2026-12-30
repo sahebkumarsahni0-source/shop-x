@@ -1,4 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { Animated, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { api } from "../config/api";
 import { INITIAL_PRODUCTS } from "../data/catalog";
@@ -284,6 +286,30 @@ export function AppProvider({ children }) {
     } catch {}
   };
 
+  const [toast, setToast] = useState(null);
+  const toastAnim = useRef(new Animated.Value(-120)).current;
+  const toastTimer = useRef(null);
+
+  const hideToast = () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    Animated.timing(toastAnim, { toValue: -140, duration: 220, useNativeDriver: true }).start(() => setToast(null));
+  };
+
+  const showToast = (opts) => {
+    const payload = typeof opts === "string" ? { title: opts, type: "success" } : (opts || {});
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast({
+      type: payload.type || "success",
+      title: payload.title || "ShopX",
+      message: payload.message || "",
+      image: payload.image || null,
+      actionLabel: payload.actionLabel || null,
+      onAction: payload.onAction || null,
+    });
+    Animated.spring(toastAnim, { toValue: 48, friction: 7, tension: 65, useNativeDriver: true }).start();
+    toastTimer.current = setTimeout(hideToast, payload.duration || 3200);
+  };
+
   const cartCount = cart.reduce((sum, i) => sum + (i.quantity || 1), 0);
 
   return (
@@ -299,11 +325,90 @@ export function AppProvider({ children }) {
         notifications, refreshNotifications, pushLocalNote,
         companyUpi, setCompanyUpi, companyUpiName,
         lang, setLang, updateBannerLive,
+        showToast, hideToast,
       }}
     >
       {children}
+      {toast && (
+        <Animated.View style={[toastStyles.wrap, { transform: [{ translateY: toastAnim }] }]}>
+          <View style={[
+            toastStyles.card,
+            toast.type === "error" && { borderLeftColor: "#EF4444", backgroundColor: "#1E1B2E" },
+            toast.type === "warning" && { borderLeftColor: "#F59E0B", backgroundColor: "#1E293B" },
+            toast.type === "info" && { borderLeftColor: "#38BDF8", backgroundColor: "#0F172A" },
+          ]}>
+            {toast.image ? (
+              <Image source={{ uri: toast.image }} style={toastStyles.thumb} resizeMode="cover" />
+            ) : (
+              <View style={[
+                toastStyles.icoBox,
+                toast.type === "error" ? { backgroundColor: "#EF4444" } : toast.type === "warning" ? { backgroundColor: "#F59E0B" } : { backgroundColor: "#16A34A" },
+              ]}>
+                <Ionicons
+                  name={toast.type === "error" ? "alert-circle" : toast.type === "warning" ? "warning" : toast.type === "info" ? "notifications" : "checkmark-circle"}
+                  size={20}
+                  color="#FFF"
+                />
+              </View>
+            )}
+            <View style={{ flex: 1 }}>
+              <Text style={toastStyles.title} numberOfLines={1}>{toast.title}</Text>
+              {!!toast.message && <Text style={toastStyles.msg} numberOfLines={2}>{toast.message}</Text>}
+            </View>
+            {toast.actionLabel && toast.onAction ? (
+              <TouchableOpacity
+                style={toastStyles.actBtn}
+                onPress={() => {
+                  const fn = toast.onAction;
+                  hideToast();
+                  fn();
+                }}
+              >
+                <Text style={toastStyles.actTxt}>{toast.actionLabel}</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity onPress={hideToast} style={{ padding: 4 }}>
+                <Ionicons name="close" size={18} color="#94A3B8" />
+              </TouchableOpacity>
+            )}
+          </View>
+        </Animated.View>
+      )}
     </AppContext.Provider>
   );
 }
+
+const toastStyles = StyleSheet.create({
+  wrap: {
+    position: "absolute",
+    top: 0,
+    left: 14,
+    right: 14,
+    zIndex: 99999,
+    elevation: 20,
+  },
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+    backgroundColor: "#0F172A",
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: "#22C55E",
+    shadowColor: "#000",
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 12,
+  },
+  thumb: { width: 42, height: 42, borderRadius: 10, backgroundColor: "#1E293B" },
+  icoBox: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  title: { color: "#FFFFFF", fontSize: 13.5, fontWeight: "800", letterSpacing: 0.2 },
+  msg: { color: "#CBD5E1", fontSize: 11.5, marginTop: 2, lineHeight: 16 },
+  actBtn: { backgroundColor: "#FACC15", paddingHorizontal: 11, paddingVertical: 7, borderRadius: 10 },
+  actTxt: { color: "#0F172A", fontSize: 11.5, fontWeight: "900" },
+});
 
 export const useApp = () => useContext(AppContext);

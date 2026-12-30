@@ -31,7 +31,7 @@ export const INITIAL_PRODUCTS = [
     ],
     "supports_foot_scanner": false,
     "supports_cloth_tryon": false,
-    "thumbnail_url": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600"
+    "thumbnail_url": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600"
   },
   {
     "id": 2,
@@ -183,7 +183,7 @@ export const INITIAL_PRODUCTS = [
     ],
     "supports_foot_scanner": false,
     "supports_cloth_tryon": false,
-    "thumbnail_url": "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=600"
+    "thumbnail_url": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=600"
   },
   {
     "id": 9,
@@ -210,7 +210,7 @@ export const INITIAL_PRODUCTS = [
     ],
     "supports_foot_scanner": false,
     "supports_cloth_tryon": true,
-    "thumbnail_url": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600"
+    "thumbnail_url": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600"
   },
   {
     "id": 10,
@@ -257,7 +257,7 @@ export const INITIAL_PRODUCTS = [
     ],
     "supports_foot_scanner": false,
     "supports_cloth_tryon": true,
-    "thumbnail_url": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600"
+    "thumbnail_url": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600"
   },
   {
     "id": 12,
@@ -409,7 +409,7 @@ export const INITIAL_PRODUCTS = [
     ],
     "supports_foot_scanner": false,
     "supports_cloth_tryon": true,
-    "thumbnail_url": "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600"
+    "thumbnail_url": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600"
   },
   {
     "id": 18,
@@ -1391,7 +1391,7 @@ export const INITIAL_PRODUCTS = [
   "is_food_1hr": true,
   "supports_foot_scanner": false,
   "supports_cloth_tryon": false,
-  "thumbnail_url": "https://images.unsplash.com/photo-1617622141573-2e00d8818f3f?w=600"
+  "thumbnail_url": "https://images.unsplash.com/photo-1618932260643-eee4a2f652a6?w=600"
 },
 {
   "id": 61,

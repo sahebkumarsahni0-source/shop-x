@@ -626,7 +626,7 @@ export function CheckoutScreen({ route, navigation }) {
 
   const handleContinue = () => {
     if (!items.length) return Alert.alert("Empty Order", "No items selected for checkout.");
-    if (payMethod === "UPI") {
+    if (["UPI", "CARD", "NETBANKING"].includes(payMethod)) {
       navigation.navigate("UpiPayment", {
         items,
         isDirect: !!directItems,
@@ -850,6 +850,26 @@ export function UpiPaymentScreen({ route, navigation }) {
   const upiUri = `upi://pay?pa=${encodeURIComponent(companyUpi)}&pn=${encodeURIComponent(companyUpiName || "ShopX Motihari")}&am=${grandTotal}&cu=INR&tn=ShopXOrder`;
   const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUri)}`;
 
+  const openRazorpayCheckout = async () => {
+    setBusy(true);
+    try {
+      const { data } = await api.post("/payments/razorpay/create-order/", {
+        amount: grandTotal,
+        receipt: `SX-${Date.now()}`,
+      });
+      if (data?.checkout_url) {
+        await Linking.openURL(data.checkout_url);
+      } else {
+        Alert.alert("Razorpay", "Razorpay checkout link unavailable. Please use UPI QR below.");
+      }
+    } catch (e) {
+      const msg = e?.response?.data?.error || "Add Razorpay Key ID & Secret in Admin Portal -> Roles & Settings to enable live Razorpay.";
+      Alert.alert("Razorpay Setup", msg);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const openUpiApp = async () => {
     try {
       await Linking.openURL(upiUri);
@@ -945,7 +965,12 @@ export function UpiPaymentScreen({ route, navigation }) {
             <View style={styles.orLine} />
           </View>
 
-          <TouchableOpacity style={styles.primaryBlueBtn} onPress={openUpiApp}>
+          <TouchableOpacity style={[styles.primaryBlueBtn, { width: "100%", backgroundColor: "#0F172A", marginBottom: 10 }]} onPress={openRazorpayCheckout} disabled={busy}>
+            <Ionicons name="shield-checkmark" size={18} color="#FACC15" />
+            <Text style={styles.primaryBlueBtnTxt}>Pay via Razorpay (UPI / Card / NetBanking)</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.primaryBlueBtn, { width: "100%" }]} onPress={openUpiApp}>
             <Ionicons name="send" size={18} color="#FFFFFF" />
             <Text style={styles.primaryBlueBtnTxt}>Pay with UPI App</Text>
           </TouchableOpacity>

@@ -1,0 +1,18 @@
+# ShopX Security .gitignore (Prevents .env, secrets, DB dumps & node_modules from leaking)
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sql
+*.sql.gz
+*.enc
+*.bak
+*.pem
+*.key
+backups/
+__pycache__/
+*.py[cod]
+staticfiles/
+mobile/node_modules/
+mobile/.expo/
+.DS_Store

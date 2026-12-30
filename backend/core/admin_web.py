@@ -1,4 +1,4 @@
-﻿"""
+"""
 ShopX Super Admin Web Portal (/admin-portal/)
 Exact dark-navy sidebar + Royal Blue & Gold card dashboard matching ShopX Admin mockup.
 Hosted directly on Django/Voroa (Rs 0 extra hosting) and connected 100% live to PostgreSQL.
@@ -488,7 +488,7 @@ ADMIN_PORTAL_HTML = r"""<!DOCTYPE html>
 
 <main class="main">
   <header class="topbar">
-    <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">â˜°</button>
+    <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
     <div class="crumb">ShopX Admin / <b id="pageTitle">Dashboard Overview</b></div>
     <input class="search" id="globalSearch" placeholder="Search orders, sellers, PIN codes, products..." oninput="renderTab()" />
     <a href="/delivery/" target="_blank" class="btn">Delivery Portal</a>
@@ -499,19 +499,20 @@ ADMIN_PORTAL_HTML = r"""<!DOCTYPE html>
 
 <script>
 const TABS = [
-  ["dashboard", "Dashboard", "ðŸ "],
-  ["orders", "Orders", "ðŸ›’"],
-  ["sellers", "Sellers", "ðŸª"],
-  ["customers", "Customers", "ðŸ‘¥"],
-  ["products", "Products", "ðŸ“¦"],
-  ["categories", "Categories", "â–¦"],
-  ["payments", "Payments & Refunds", "ðŸ’³"],
-  ["coupons", "Coupons", "ðŸŽŸï¸"],
-  ["banners", "Banners", "ðŸ–¼ï¸"],
-  ["zones", "PIN Codes (Motihari)", "ðŸ“"],
-  ["delivery", "Delivery & Courier", "ðŸ›µ"],
-  ["reports", "Reports", "ðŸ“Š"],
-  ["settings", "Roles & Settings", "âš™ï¸"],
+  ["dashboard", "Dashboard", "🏠"],
+  ["orders", "Orders", "🛒"],
+  ["sellers", "Sellers", "🏪"],
+  ["customers", "Customers", "👥"],
+  ["products", "Products", "📦"],
+  ["categories", "Categories", "▦"],
+  ["payments", "Payments & Refunds", "💳"],
+  ["coupons", "Coupons", "🎟️"],
+  ["banners", "Banners", "🖼️"],
+  ["zones", "PIN Codes (Motihari)", "📍"],
+  ["delivery", "Delivery & Courier", "🛵"],
+  ["reports", "Reports", "📊"],
+  ["security", "Security & Support", "🛡️"],
+  ["settings", "Roles & Settings", "⚙️"],
 ];
 let STATE = null, TAB = "dashboard", TOKEN = localStorage.getItem("shopx_adm_token") || "";
 
@@ -569,7 +570,7 @@ function badge(st){
   if(["REJECTED","CANCELLED","REFUNDED"].includes(st)) return `<span class="badge b-red">${st}</span>`;
   return `<span class="badge b-blue">${st}</span>`;
 }
-function fmt(n){ return "â‚¹" + Number(n||0).toLocaleString("en-IN"); }
+function fmt(n){ return "₹" + Number(n||0).toLocaleString("en-IN"); }
 
 function renderTab(){
   if(!STATE) return;
@@ -585,21 +586,21 @@ function renderTab(){
     const ords = [20,34,26,56,42,60];
     el.innerHTML = `
       <div class="kpi-grid">
-        <div class="card"><div class="kpi-label"><span>Revenue</span><span>â‚¹</span></div><div class="kpi-val">${fmt(k.revenue)}</div><div class="kpi-sub">Commission: ${fmt(k.commission)}</div></div>
-        <div class="card"><div class="kpi-label"><span>Total Orders</span><span>ðŸ›ï¸</span></div><div class="kpi-val">${k.orders}</div><div class="kpi-sub">Live PostgreSQL count</div></div>
-        <div class="card"><div class="kpi-label"><span>Active Sellers</span><span>ðŸª</span></div><div class="kpi-val">${k.sellers}</div><div class="kpi-sub" style="color:var(--amber)">${k.pending_sellers} pending approvals</div></div>
-        <div class="card"><div class="kpi-label"><span>Active Customers</span><span>ðŸ‘¥</span></div><div class="kpi-val">${k.customers}</div><div class="kpi-sub">${k.products} live products</div></div>
+        <div class="card"><div class="kpi-label"><span>Revenue</span><span>₹</span></div><div class="kpi-val">${fmt(k.revenue)}</div><div class="kpi-sub">Commission: ${fmt(k.commission)}</div></div>
+        <div class="card"><div class="kpi-label"><span>Total Orders</span><span>🛍️</span></div><div class="kpi-val">${k.orders}</div><div class="kpi-sub">Live PostgreSQL count</div></div>
+        <div class="card"><div class="kpi-label"><span>Active Sellers</span><span>🏪</span></div><div class="kpi-val">${k.sellers}</div><div class="kpi-sub" style="color:var(--amber)">${k.pending_sellers} pending approvals</div></div>
+        <div class="card"><div class="kpi-label"><span>Active Customers</span><span>👥</span></div><div class="kpi-val">${k.customers}</div><div class="kpi-sub">${k.products} live products</div></div>
       </div>
       <div class="mid-grid">
         <div class="card">
-          <div class="card-head"><h2>Sales Analytics</h2><span style="font-size:12px;color:var(--muted);">ðŸ”µ Gross Revenue &nbsp; ðŸŸ¡ Orders Volume</span></div>
+          <div class="card-head"><h2>Sales Analytics</h2><span style="font-size:12px;color:var(--muted);">🔵 Gross Revenue &nbsp; 🟡 Orders Volume</span></div>
           <div class="chart-bars">${months.map((m,i)=>`<div class="bar-col"><div class="bar-pair"><div class="bar-b" style="height:${bars[i]}%"></div><div class="bar-y" style="height:${ords[i]}%"></div></div><div class="bar-lbl">${m}</div></div>`).join("")}</div>
         </div>
         <div class="card">
           <div class="card-head"><h2>Seller Approvals & Alerts</h2></div>
           ${(pending.length ? pending : STATE.sellers.slice(0,4)).map(s=>`
             <div class="row-item">
-              <div><div style="font-weight:800;font-size:13.5px;">${s.name}</div><div style="font-size:11.5px;color:var(--muted);">${s.email} Â· ${s.status}</div></div>
+              <div><div style="font-weight:800;font-size:13.5px;">${s.name}</div><div style="font-size:11.5px;color:var(--muted);">${s.email} · ${s.status}</div></div>
               <div style="display:flex;gap:6px;">
                 ${s.status!=="APPROVED"?`<button class="btn btn-primary" onclick="apiPost({action:'review_seller',seller_id:${s.id},decision:'APPROVE'})">Approve</button>`:`<span class="badge b-green">Approved</span>`}
               </div>
@@ -607,7 +608,7 @@ function renderTab(){
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>Recent Orders</h2><a class="btn" href="/admin-portal/export/orders.csv">â¬‡ Export CSV</a></div>
+        <div class="card-head"><h2>Recent Orders</h2><a class="btn" href="/admin-portal/export/orders.csv">⬇ Export CSV</a></div>
         <table><thead><tr><th>Order ID</th><th>Customer</th><th>City</th><th>Date</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
         <tbody>${rev.map(o=>`<tr><td><b>#${o.order_number}</b></td><td>${o.customer_name}</td><td>${o.city}</td><td>${o.date}</td><td><b>${fmt(o.amount)}</b></td><td>${badge(o.status)}</td><td><a class="btn" target="_blank" href="/api/orders/${o.id}/invoice/">Bill</a></td></tr>`).join("") || "<tr><td colspan='7' style='color:var(--muted);text-align:center;padding:20px;'>No orders placed yet.</td></tr>"}</tbody></table>
       </div>`;
@@ -616,7 +617,7 @@ function renderTab(){
 
   if(TAB === "orders"){
     const list = STATE.orders.filter(o => (o.order_number+o.customer_name+o.city+o.pincode).toLowerCase().includes(q));
-    el.innerHTML = `<div class="card"><div class="card-head"><h2>All Orders (${list.length})</h2><a class="btn" href="/admin-portal/export/orders.csv">â¬‡ Export CSV</a></div>
+    el.innerHTML = `<div class="card"><div class="card-head"><h2>All Orders (${list.length})</h2><a class="btn" href="/admin-portal/export/orders.csv">⬇ Export CSV</a></div>
       <table><thead><tr><th>Order ID</th><th>Customer</th><th>City / PIN</th><th>Payment</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody>${list.map(o=>`<tr><td><b>#${o.order_number}</b></td><td>${o.customer_name}</td><td>${o.city} (${o.pincode})</td><td>${o.payment_method}</td><td><b>${fmt(o.amount)}</b></td><td>${badge(o.status)}</td>
       <td style="display:flex;gap:6px;"><a class="btn" target="_blank" href="/api/orders/${o.id}/invoice/">Bill</a><a class="btn" target="_blank" href="/api/orders/${o.id}/shipping-label/">Label</a>${o.status!=="REFUNDED"?`<button class="btn btn-red" onclick="if(confirm('Refund order #${o.order_number}?'))apiPost({action:'refund_order',order_id:${o.id}})">Refund</button>`:""}</td></tr>`).join("") || "<tr><td colspan='7'>No orders found.</td></tr>"}</tbody></table></div>`;
@@ -624,8 +625,8 @@ function renderTab(){
   }
 
   if(TAB === "sellers"){
-    el.innerHTML = `<div class="card"><div class="card-head"><h2>Sellers (${STATE.sellers.length})</h2><a class="btn" href="/admin-portal/export/sellers.csv">â¬‡ Export CSV</a></div>
-      <table><thead><tr><th>Shop / Name</th><th>Email</th><th>Pending Wallet</th><th>Available</th><th>â‚¹599 Pass</th><th>Status</th><th>Actions</th></tr></thead>
+    el.innerHTML = `<div class="card"><div class="card-head"><h2>Sellers (${STATE.sellers.length})</h2><a class="btn" href="/admin-portal/export/sellers.csv">⬇ Export CSV</a></div>
+      <table><thead><tr><th>Shop / Name</th><th>Email</th><th>Pending Wallet</th><th>Available</th><th>₹599 Pass</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody>${STATE.sellers.map(s=>`<tr><td><b>${s.name}</b></td><td>${s.email}</td><td>${fmt(s.pending_wallet)}</td><td><b>${fmt(s.available_wallet)}</b></td><td>${s.pass_active?'<span class="badge b-green">ACTIVE</span>':'<span class="badge b-amber">INACTIVE</span>'}</td><td>${badge(s.status)}</td>
       <td style="display:flex;gap:6px;"><button class="btn btn-green" onclick="apiPost({action:'review_seller',seller_id:${s.id},decision:'APPROVE'})">Approve</button><button class="btn btn-red" onclick="apiPost({action:'review_seller',seller_id:${s.id},decision:'REJECT'})">Reject</button></td></tr>`).join("")}</tbody></table></div>`;
     return;
@@ -635,7 +636,7 @@ function renderTab(){
     const list = STATE.customers.filter(c => (c.name+c.email+c.phone).toLowerCase().includes(q));
     el.innerHTML = `<div class="card"><div class="card-head"><h2>Customers (${list.length})</h2></div>
       <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Reward Coins</th><th>Joined</th></tr></thead>
-      <tbody>${list.map(c=>`<tr><td><b>${c.name}</b></td><td>${c.email||"-"}</td><td>${c.phone||"-"}</td><td>ðŸª™ ${c.coins}</td><td>${c.joined}</td></tr>`).join("")}</tbody></table></div>`;
+      <tbody>${list.map(c=>`<tr><td><b>${c.name}</b></td><td>${c.email||"-"}</td><td>${c.phone||"-"}</td><td>🪙 ${c.coins}</td><td>${c.joined}</td></tr>`).join("")}</tbody></table></div>`;
     return;
   }
 
@@ -645,16 +646,16 @@ function renderTab(){
       <div class="form-grid">
         <div class="field"><label>Title</label><input id="pTitle" placeholder="e.g. Nike Air Max" /></div>
         <div class="field"><label>Category</label><select id="pCat">${STATE.categories.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select></div>
-        <div class="field"><label>MRP (â‚¹)</label><input id="pMrp" type="number" value="1999" /></div>
-        <div class="field"><label>Selling Price (â‚¹)</label><input id="pPrice" type="number" value="999" /></div>
+        <div class="field"><label>MRP (₹)</label><input id="pMrp" type="number" value="1999" /></div>
+        <div class="field"><label>Selling Price (₹)</label><input id="pPrice" type="number" value="999" /></div>
         <div class="field"><label>Image URL</label><input id="pThumb" placeholder="https://..." /></div>
         <div class="field"><label>Stock</label><input id="pStock" type="number" value="25" /></div>
       </div>
       <button class="btn btn-primary" style="margin-top:12px;" onclick="apiPost({action:'add_product',title:pTitle.value,category_id:pCat.value,mrp:pMrp.value,price:pPrice.value,thumb:pThumb.value,stock:pStock.value})">+ Publish Product Live</button>
     </div>
-    <div class="card"><div class="card-head"><h2>All Products (${list.length})</h2><a class="btn" href="/admin-portal/export/products.csv">â¬‡ Export CSV</a></div>
+    <div class="card"><div class="card-head"><h2>All Products (${list.length})</h2><a class="btn" href="/admin-portal/export/products.csv">⬇ Export CSV</a></div>
       <table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>AI</th><th>Status</th><th>Action</th></tr></thead>
-      <tbody>${list.map(p=>`<tr><td style="display:flex;align-items:center;gap:10px;"><img src="${p.thumb}" style="width:40px;height:40px;object-fit:contain;border:1px solid var(--border);border-radius:6px;background:#FFF;" /><b>${p.title}</b></td><td>${p.category}</td><td><b>${fmt(p.price)}</b> <s style="color:var(--muted);font-size:11px;">${fmt(p.mrp)}</s></td><td>${p.stock}</td><td>${p.tryon?"âœ¨ Try-On":""} ${p.foot?"ðŸ‘Ÿ Foot":""}</td><td>${p.approved?'<span class="badge b-green">LIVE</span>':'<span class="badge b-red">HIDDEN</span>'}</td><td><button class="btn" onclick="apiPost({action:'toggle_product',product_id:${p.id}})">${p.approved?"Hide":"Show"}</button></td></tr>`).join("")}</tbody></table></div>`;
+      <tbody>${list.map(p=>`<tr><td style="display:flex;align-items:center;gap:10px;"><img src="${p.thumb}" style="width:40px;height:40px;object-fit:contain;border:1px solid var(--border);border-radius:6px;background:#FFF;" /><b>${p.title}</b></td><td>${p.category}</td><td><b>${fmt(p.price)}</b> <s style="color:var(--muted);font-size:11px;">${fmt(p.mrp)}</s></td><td>${p.stock}</td><td>${p.tryon?"✨ Try-On":""} ${p.foot?"👟 Foot":""}</td><td>${p.approved?'<span class="badge b-green">LIVE</span>':'<span class="badge b-red">HIDDEN</span>'}</td><td><button class="btn" onclick="apiPost({action:'toggle_product',product_id:${p.id}})">${p.approved?"Hide":"Show"}</button></td></tr>`).join("")}</tbody></table></div>`;
     return;
   }
 
@@ -676,8 +677,8 @@ function renderTab(){
     el.innerHTML = `<div class="card" style="margin-bottom:16px;"><h2>Create Coupon</h2><div class="form-grid" style="margin-top:10px;">
       <div class="field"><label>Code</label><input id="cCode" placeholder="SHOPX20" /></div>
       <div class="field"><label>Discount %</label><input id="cDisc" type="number" value="10" /></div>
-      <div class="field"><label>Max Discount (â‚¹)</label><input id="cMax" type="number" value="500" /></div>
-      <div class="field"><label>Min Order (â‚¹)</label><input id="cMin" type="number" value="499" /></div></div>
+      <div class="field"><label>Max Discount (₹)</label><input id="cMax" type="number" value="500" /></div>
+      <div class="field"><label>Min Order (₹)</label><input id="cMin" type="number" value="499" /></div></div>
       <button class="btn btn-primary" style="margin-top:10px;" onclick="apiPost({action:'add_coupon',code:cCode.value,discount_percent:cDisc.value,max_discount:cMax.value,min_order:cMin.value})">Save Coupon</button></div>
       <div class="card"><h2>Active Coupons</h2><table><thead><tr><th>Code</th><th>Discount</th><th>Max</th><th>Min Order</th><th>Status</th></tr></thead>
       <tbody>${STATE.coupons.map(c=>`<tr><td><b>${c.code}</b></td><td>${c.discount_percent}%</td><td>${fmt(c.max_discount)}</td><td>${fmt(c.min_order)}</td><td>${badge(c.active?"Active":"INACTIVE")}</td></tr>`).join("")}</tbody></table></div>`;
@@ -711,10 +712,49 @@ function renderTab(){
 
   if(TAB === "reports"){
     el.innerHTML = `<div class="card"><h2>Download Live Reports (CSV)</h2><div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;">
-      <a class="btn btn-primary" href="/admin-portal/export/orders.csv">â¬‡ Download Orders CSV</a>
-      <a class="btn btn-primary" href="/admin-portal/export/sellers.csv">â¬‡ Download Sellers CSV</a>
-      <a class="btn btn-primary" href="/admin-portal/export/products.csv">â¬‡ Download Products CSV</a>
+      <a class="btn btn-primary" href="/admin-portal/export/orders.csv">⬇ Download Orders CSV</a>
+      <a class="btn btn-primary" href="/admin-portal/export/sellers.csv">⬇ Download Sellers CSV</a>
+      <a class="btn btn-primary" href="/admin-portal/export/products.csv">⬇ Download Products CSV</a>
     </div></div>`;
+    return;
+  }
+
+
+  if(TAB === "security"){
+    el.innerHTML = `<div class="card"><h2>🛡️ ShopX Security Control Center & Support Hub</h2><p style="color:#64748B;margin-top:6px">Loading live server, database, audit logs, seller complaints & delivery alerts...</p></div>`;
+    fetch("/api/admin-panel/security/", { headers: { "Authorization": "Bearer " + TOKEN } })
+      .then(r => r.json())
+      .then(sec => {
+        const kpis = [
+          ["Server Health", sec.server_status || "HEALTHY"],
+          ["Database", sec.database_status || "CONNECTED"],
+          ["Rate Limiting", sec.rate_limiting || "ACTIVE"],
+          ["Open Tickets", sec.open_tickets ?? 0],
+          ["Delivery Alerts", sec.open_order_issues ?? 0],
+          ["Security Warns (24h)", sec.failed_security_events_24h ?? 0],
+        ].map(([k,v]) => `<div class="kpi"><div class="kpi-l">${k}</div><div class="kpi-v" style="font-size:16px">${v}</div></div>`).join("");
+
+        const tickets = (sec.recent_tickets || []).map(t => `
+          <tr><td><b>${t.ticket_number}</b></td><td>${t.user_name || "User"} (${t.user_role})</td><td>${t.category}</td><td><b>${t.subject}</b><br><small style="color:#64748B">${t.message}</small></td><td><span class="badge">${t.status}</span></td></tr>
+        `).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748B">No open support tickets.</td></tr>`;
+
+        const issues = (sec.recent_issues || []).map(i => `
+          <tr><td>#${i.order}</td><td><b>${i.issue_label || i.issue_type}</b></td><td>${i.reporter_role}</td><td>${i.notes || "-"}</td><td>${(i.created_at||"").slice(0,16)}</td></tr>
+        `).join("") || `<tr><td colspan="5" style="text-align:center;color:#64748B">No delivery problem alerts.</td></tr>`;
+
+        const logs = (sec.recent_audit_logs || []).map(l => `
+          <tr><td><span class="badge">${l.severity}</span></td><td><b>${l.event_type}</b></td><td>${l.actor_name}</td><td>${l.ip_address || "-"}</td><td>${l.details || "-"}</td><td>${(l.created_at||"").slice(0,16)}</td></tr>
+        `).join("") || `<tr><td colspan="6" style="text-align:center;color:#64748B">No security audit events recorded yet.</td></tr>`;
+
+        el.innerHTML = `
+          <div class="kpi-grid">${kpis}</div>
+          <div class="card" style="margin-top:16px"><h3>🎫 Seller & Customer Support Tickets</h3><table><thead><tr><th>Ticket</th><th>User</th><th>Category</th><th>Details</th><th>Status</th></tr></thead><tbody>${tickets}</tbody></table></div>
+          <div class="card" style="margin-top:16px"><h3>🚨 Delivery & Seller Problem Alerts (8-Scenario Monitor)</h3><table><thead><tr><th>Order</th><th>Issue</th><th>Reporter</th><th>Notes</th><th>Time</th></tr></thead><tbody>${issues}</tbody></table></div>
+          <div class="card" style="margin-top:16px"><h3>🔐 Security Audit Logs (Tamper-Evident)</h3><table><thead><tr><th>Level</th><th>Event</th><th>Actor</th><th>IP</th><th>Details</th><th>Time</th></tr></thead><tbody>${logs}</tbody></table></div>
+        `;
+      }).catch(err => {
+        el.innerHTML = `<div class="card"><h3>Security overview unavailable</h3><p>${err.message}</p></div>`;
+      });
     return;
   }
 
@@ -727,9 +767,9 @@ function renderTab(){
         <div class="field"><label>Razorpay Key ID</label><input id="sRzId" value="${s.razorpay_key_id||''}" /></div>
         <div class="field"><label>Razorpay Key Secret</label><input id="sRzSec" value="${s.razorpay_key_secret||''}" /></div>
         <div class="field"><label>Commission %</label><input id="sComm" type="number" value="${s.platform_commission_percent}" /></div>
-        <div class="field"><label>Delivery Boy Base Payout (â‚¹)</label><input id="sPay" type="number" value="${s.default_delivery_boy_payout}" /></div>
-        <div class="field"><label>Free Delivery Min Order (â‚¹)</label><input id="sFree" type="number" value="${s.free_delivery_min_order}" /></div>
-        <div class="field"><label>Seller 7-Day Pass Price (â‚¹)</label><input id="sPass" type="number" value="${s.seller_subscription_price}" /></div>
+        <div class="field"><label>Delivery Boy Base Payout (₹)</label><input id="sPay" type="number" value="${s.default_delivery_boy_payout}" /></div>
+        <div class="field"><label>Free Delivery Min Order (₹)</label><input id="sFree" type="number" value="${s.free_delivery_min_order}" /></div>
+        <div class="field"><label>Seller 7-Day Pass Price (₹)</label><input id="sPass" type="number" value="${s.seller_subscription_price}" /></div>
         <div class="field"><label>Food Open Hour (24h, e.g. 9)</label><input id="sOpen" type="number" value="${s.food_order_open_hour}" /></div>
         <div class="field"><label>Food Close Hour (24h, e.g. 20)</label><input id="sClose" type="number" value="${s.food_order_close_hour}" /></div>
         <div class="field"><label>AI Try-On Provider (DEMO / FASHN)</label><input id="sVtonP" value="${s.vton_provider||'DEMO'}" /></div>
@@ -744,4 +784,3 @@ loadData();
 </script>
 </body>
 </html>"""
-

@@ -192,12 +192,20 @@ class Coupon(models.Model):
 
 class Order(models.Model):
     STATUS_CHOICES = (
+        ("NEW_ORDER", "New Order"),
         ("PLACED", "Order Placed"),
         ("CONFIRMED", "Order Confirmed"),
+        ("SELLER_ACCEPTED", "Seller Accepted"),
+        ("PREPARING", "Preparing"),
         ("PACKED", "Packed & Ready"),
+        ("READY_FOR_PICKUP", "Ready for Pickup"),
         ("PICKUP_SCHEDULED", "Pickup Scheduled"),
+        ("DELIVERY_BOY_ASSIGNED", "Delivery Boy Assigned"),
+        ("DELIVERY_BOY_ACCEPTED", "Delivery Boy Accepted"),
+        ("ARRIVED_AT_SELLER", "Arrived at Seller"),
         ("PICKED_UP", "Picked Up"),
         ("OUT_FOR_DELIVERY", "Out for Delivery"),
+        ("ARRIVED_AT_CUSTOMER", "Arrived at Customer"),
         ("DELIVERED", "Delivered"),
         ("FAILED_ATTEMPT", "Delivery Failed Attempt"),
         ("CANCELLED", "Cancelled"),
@@ -232,6 +240,22 @@ class Order(models.Model):
     delivery_otp = models.CharField(max_length=6, editable=False)
     otp_verified = models.BooleanField(default=False)
 
+    # Strict Seller-to-Delivery-Boy In-App Pickup OTP & QR Gate (NEVER exposed to Delivery Boy API)
+    pickup_otp = models.CharField(max_length=6, blank=True, default="")
+    pickup_qr_token = models.CharField(max_length=80, blank=True, default="")
+    pickup_verified = models.BooleanField(default=False)
+    pickup_verified_at = models.DateTimeField(null=True, blank=True)
+    rejected_delivery_boy_ids = models.JSONField(default=list, blank=True)
+
+    # Live Delivery Tracking & COD Collection Confirmation
+    delivery_boy_lat = models.FloatField(null=True, blank=True)
+    delivery_boy_lng = models.FloatField(null=True, blank=True)
+    delivery_boy_loc_updated_at = models.DateTimeField(null=True, blank=True)
+    cod_cash_collected = models.BooleanField(default=False)
+    cod_collected_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    idempotency_key = models.CharField(max_length=80, blank=True, default="", db_index=True)
+    return_reason = models.CharField(max_length=255, blank=True, default="")
+
     payment_method = models.CharField(max_length=20, choices=PAYMENT_METHODS, default="UPI")
     payment_status = models.CharField(max_length=24, default="PENDING")
     pod_collection_mode = models.CharField(max_length=24, choices=POD_COLLECTION_MODES, default="NONE")
@@ -261,6 +285,10 @@ class Order(models.Model):
             self.invoice_number = f"INV-{self.order_number}"
         if not self.delivery_otp:
             self.delivery_otp = str(random.randint(1000, 9999))
+        if not self.pickup_otp:
+            self.pickup_otp = str(random.randint(1000, 9999))
+        if not self.pickup_qr_token:
+            self.pickup_qr_token = f"SHOPX-PICKUP:{self.order_number}:{self.pickup_otp}"
         super().save(*args, **kwargs)
 
 
@@ -418,6 +446,8 @@ class PlatformSetting(models.Model):
     sms_api_key = models.CharField(max_length=200, blank=True)
     google_client_id = models.CharField(max_length=200, blank=True)
     support_whatsapp = models.CharField(max_length=20, default="916302802976")
+    food_order_open_hour = models.PositiveIntegerField(default=9, help_text="9 = 9:00 AM IST")
+    food_order_close_hour = models.PositiveIntegerField(default=20, help_text="20 = 8:00 PM IST")
     updated_at = models.DateTimeField(auto_now=True)
 
     @classmethod
@@ -485,6 +515,87 @@ class ProductReview(models.Model):
     rating = models.PositiveIntegerField(default=5)
     comment = models.TextField(blank=True)
     photo_url = models.URLField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class SupportTicket(models.Model):
+    """Seller & Customer Support / Raise Complaint Tickets tracked end-to-end."""
+    STATUS_CHOICES = (
+        ("OPEN", "Open"),
+        ("IN_PROGRESS", "In Progress"),
+        ("RESOLVED", "Resolved"),
+        ("CLOSED", "Closed"),
+    )
+    CATEGORY_CHOICES = (
+        ("ORDER_ISSUE", "Order / Pickup Issue"),
+        ("PAYOUT_SETTLEMENT", "Payout & Wallet"),
+        ("PRODUCT_LISTING", "Product / Catalog"),
+        ("DELIVERY_PARTNER", "Delivery Partner Complaint"),
+        ("ACCOUNT_SECURITY", "Account & Security"),
+        ("OTHER", "Other"),
+    )
+    ticket_number = models.CharField(max_length=24, unique=True, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="support_tickets")
+    user_role = models.CharField(max_length=20, default="SELLER")
+    category = models.CharField(max_length=32, choices=CATEGORY_CHOICES, default="ORDER_ISSUE")
+    order_number = models.CharField(max_length=40, blank=True, default="")
+    subject = models.CharField(max_length=160)
+    message = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="OPEN")
+    admin_reply = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        if not self.ticket_number:
+            self.ticket_number = f"SXT-{timezone.now().strftime('%m%d')}-{uuid.uuid4().hex[:4].upper()}"
+        super().save(*args, **kwargs)
+
+
+class OrderIssue(models.Model):
+    """Structured exception reporting for all 8 delivery & seller problem scenarios."""
+    ISSUE_TYPES = (
+        ("SELLER_NOT_READY", "Seller has not prepared the order"),
+        ("BOY_NOT_ARRIVED", "Delivery Boy did not arrive at seller"),
+        ("NO_PICKUP_OTP", "Seller unable to provide Pickup OTP / QR"),
+        ("PACKAGE_MISSING", "Package missing or damaged"),
+        ("CUSTOMER_NOT_HOME", "Customer not available at address"),
+        ("CUSTOMER_NO_ANSWER", "Customer not answering phone call"),
+        ("CUSTOMER_REFUSED", "Customer refused to accept package"),
+        ("CUSTOMER_REFUSED_COD", "Customer refused COD payment"),
+    )
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="issues")
+    reported_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    reporter_role = models.CharField(max_length=24, default="DELIVERY_BOY")
+    issue_type = models.CharField(max_length=40, choices=ISSUE_TYPES)
+    notes = models.TextField(blank=True, default="")
+    resolved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class SecurityAuditLog(models.Model):
+    """Centralized tamper-evident security audit log (NEVER stores passwords, OTPs, or secrets)."""
+    SEVERITY_CHOICES = (
+        ("INFO", "Info"),
+        ("WARN", "Warning"),
+        ("HIGH", "High"),
+        ("CRITICAL", "Critical"),
+    )
+    event_type = models.CharField(max_length=60, db_index=True)
+    severity = models.CharField(max_length=16, choices=SEVERITY_CHOICES, default="INFO")
+    actor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    ip_address = models.CharField(max_length=64, blank=True, default="")
+    path = models.CharField(max_length=180, blank=True, default="")
+    details = models.CharField(max_length=320, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

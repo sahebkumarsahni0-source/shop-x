@@ -22,15 +22,30 @@ const { width: SCREEN_W } = Dimensions.get("window");
 const CARD_3_W = Math.floor((SCREEN_W - 24 - 12) / 3);
 const CARD_2_W = Math.floor((SCREEN_W - 24 - 10) / 2);
 
+const FALLBACK_IMG = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600";
+
+export function SafeImage({ uri, style, resizeMode = "cover" }) {
+  const [failed, setFailed] = useState(false);
+  const src = !failed && uri && String(uri).startsWith("http") ? uri : FALLBACK_IMG;
+  return (
+    <Image
+      source={{ uri: src }}
+      style={style}
+      resizeMode={resizeMode}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export const HOME_CATEGORIES = [
-  { key: "fashion", label: "Fashion", icon: "shirt", slugs: ["women", "men"], color: "#1565FF" },
-  { key: "electronics", label: "Electronics", icon: "laptop", slugs: ["electronics"], color: "#1D4ED8" },
-  { key: "mobiles", label: "Mobiles", icon: "phone-portrait", slugs: ["mobiles"], color: "#0284C7" },
-  { key: "shoes", label: "Shoes", icon: "footsteps", slugs: ["shoes"], color: "#2563EB" },
-  { key: "beauty", label: "Beauty", icon: "sparkles", slugs: ["beauty"], color: "#DB2777" },
-  { key: "grocery", label: "Grocery", icon: "basket", slugs: ["home", "food"], color: "#16A34A" },
-  { key: "food", label: "Food 1-Hr", icon: "fast-food", slugs: ["food"], color: "#EA580C" },
-  { key: "home", label: "Home", icon: "home", slugs: ["home"], color: "#7C3AED" },
+  { key: "fashion", label: "Fashion", photo: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600", slugs: ["women", "men"], color: "#1565FF" },
+  { key: "electronics", label: "Electronics", photo: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600", slugs: ["electronics"], color: "#1D4ED8" },
+  { key: "mobiles", label: "Mobiles", photo: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600", slugs: ["mobiles"], color: "#0284C7" },
+  { key: "shoes", label: "Shoes", photo: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600", slugs: ["shoes"], color: "#2563EB" },
+  { key: "beauty", label: "Beauty", photo: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600", slugs: ["beauty"], color: "#DB2777" },
+  { key: "grocery", label: "Grocery", photo: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600", slugs: ["home", "food"], color: "#16A34A" },
+  { key: "food", label: "Food 1-Hr", photo: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600", slugs: ["food"], color: "#EA580C" },
+  { key: "home", label: "Home", photo: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=600", slugs: ["home"], color: "#7C3AED" },
 ];
 
 export function getDiscountPct(p) {
@@ -52,7 +67,7 @@ export function ProductCard3Col({ product, onPress, onAdd, onBuy, wishlisted, on
   return (
     <TouchableOpacity style={styles.c3Card} activeOpacity={0.9} onPress={onPress}>
       <View style={styles.c3ImgWrap}>
-        <Image source={{ uri: product.thumbnail_url }} style={styles.c3Img} resizeMode="contain" />
+        <SafeImage uri={product.thumbnail_url} style={styles.c3Img} resizeMode="cover" />
         <View style={styles.c3DiscBadge}>
           <Text style={styles.c3DiscTxt}>{pct}% OFF</Text>
         </View>
@@ -92,7 +107,7 @@ export function ProductCard3Col({ product, onPress, onAdd, onBuy, wishlisted, on
   );
 }
 
-export function ProductCard2Col({ product, onPress, onAdd, wishlisted, onToggleWish }) {
+export function ProductCard2Col({ product, onPress, onAdd, onBuy, wishlisted, onToggleWish }) {
   const pct = getDiscountPct(product);
   const rating = Number(product?.rating || 4.4).toFixed(1);
   return (
@@ -107,7 +122,7 @@ export function ProductCard2Col({ product, onPress, onAdd, wishlisted, onToggleW
       </View>
 
       <View style={styles.c2ImgWrap}>
-        <Image source={{ uri: product.thumbnail_url }} style={styles.c2Img} resizeMode="contain" />
+        <SafeImage uri={product.thumbnail_url} style={styles.c2Img} resizeMode="cover" />
       </View>
 
       <Text style={styles.c2Title} numberOfLines={2}>
@@ -134,7 +149,7 @@ export function ProductCard2Col({ product, onPress, onAdd, wishlisted, onToggleW
 }
 
 export function HomeScreen({ navigation }) {
-  const { banners, products, cartCount, notifications, addToCart, isWishlisted, toggleWishlist } = useApp();
+  const { banners, products, cartCount, notifications, addToCart, isWishlisted, toggleWishlist, showToast } = useApp();
   const [search, setSearch] = useState("");
   const [bannerIdx, setBannerIdx] = useState(0);
   const [secsLeft, setSecsLeft] = useState(1 * 3600 + 20 * 60 + 45);
@@ -180,7 +195,7 @@ export function HomeScreen({ navigation }) {
 
   const handleQuickAdd = (product) => {
     addToCart(product);
-    Alert.alert("Added to Cart", `${product.title} added to your ShopX Cart!`);
+    showToast({ type: "success", title: "Added to Cart", message: product.title, image: product.thumbnail_url, actionLabel: "Cart →", onAction: () => navigation.navigate("Cart") });
   };
 
   const handleQuickBuy = (product) => {
@@ -254,9 +269,9 @@ export function HomeScreen({ navigation }) {
         contentContainerStyle={styles.catStrip}
       >
         {HOME_CATEGORIES.map((cat) => (
-          <TouchableOpacity key={cat.key} style={styles.catTileWrap} onPress={() => openCategory(cat)}>
+          <TouchableOpacity key={cat.key} style={styles.catTileWrap} activeOpacity={0.85} onPress={() => openCategory(cat)}>
             <View style={styles.catTileBox}>
-              <Ionicons name={cat.icon} size={24} color={cat.color} />
+              <SafeImage uri={cat.photo} style={styles.catTilePhoto} resizeMode="cover" />
             </View>
             <Text style={styles.catTileLbl} numberOfLines={1}>
               {cat.label}
@@ -408,7 +423,7 @@ export function HomeScreen({ navigation }) {
                     color={isWishlisted(p.id) ? "#EF4444" : "#1565FF"}
                   />
                 </TouchableOpacity>
-                <Image source={{ uri: p.thumbnail_url }} style={styles.trendImg} resizeMode="contain" />
+                <SafeImage uri={p.thumbnail_url} style={styles.trendImg} resizeMode="cover" />
                 <Text style={styles.trendName} numberOfLines={1}>
                   {p.title}
                 </Text>
@@ -543,8 +558,8 @@ export function CategoriesScreen({ navigation }) {
             activeOpacity={0.85}
             onPress={() => navigation.navigate("CategoryProducts", { category: cat })}
           >
-            <View style={styles.catBigIcon}>
-              <Ionicons name={cat.icon} size={30} color={cat.color} />
+            <View style={styles.catBigPhotoWrap}>
+              <SafeImage uri={cat.photo} style={styles.catBigPhoto} resizeMode="cover" />
             </View>
             <Text style={styles.catBigName}>{cat.label}</Text>
             <Text style={styles.catBigCount}>{countForCat(cat) || 8}+ Products</Text>
@@ -556,7 +571,7 @@ export function CategoriesScreen({ navigation }) {
 }
 
 export function CategoryProductsScreen({ route, navigation }) {
-  const { products, addToCart, isWishlisted, toggleWishlist, cartCount } = useApp();
+  const { products, addToCart, isWishlisted, toggleWishlist, cartCount, showToast } = useApp();
   const initialCat = route?.params?.category || HOME_CATEGORIES[0];
   const [activeCat, setActiveCat] = useState(initialCat);
 
@@ -840,15 +855,14 @@ const styles = StyleSheet.create({
   },
   c3ImgWrap: {
     width: "100%",
-    height: 82,
-    backgroundColor: "#F8FAFF",
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
+    height: 112,
+    backgroundColor: "#F1F5F9",
+    borderRadius: 11,
+    overflow: "hidden",
     position: "relative",
-    marginBottom: 5,
+    marginBottom: 6,
   },
-  c3Img: { width: "86%", height: "86%" },
+  c3Img: { width: "100%", height: "100%" },
   c3DiscBadge: {
     position: "absolute",
     top: 3,
@@ -950,8 +964,8 @@ const styles = StyleSheet.create({
   c2TopRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
   c2DiscPill: { backgroundColor: "#1565FF", borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3 },
   c2DiscTxt: { color: "#FFF", fontSize: 10.5, fontWeight: "900" },
-  c2ImgWrap: { height: 118, alignItems: "center", justifyContent: "center", marginBottom: 8 },
-  c2Img: { width: "88%", height: "94%" },
+  c2ImgWrap: { height: 158, width: "100%", borderRadius: 12, overflow: "hidden", backgroundColor: "#F1F5F9", marginBottom: 8 },
+  c2Img: { width: "100%", height: "100%" },
   c2Title: { fontSize: 13.5, fontWeight: "800", color: "#0F172A", minHeight: 34, lineHeight: 17 },
   c2RateRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   c2RateNum: { fontSize: 12, fontWeight: "800", color: "#0F172A" },

@@ -245,6 +245,61 @@ function submitDelivery(orderId, isPod) {
   updateStatus(orderId, "DELIVERED", { otp, pod_collection_mode, pod_upi_utr });
 }
 
+
+async function callOrderApi(url, body, okMsg) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
+    body: JSON.stringify(body || {}),
+  });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error || "Action failed"); return; }
+  alert(data.message || okMsg || "Updated!");
+  loadDashboard();
+}
+
+function respondDelivery(orderId, action) {
+  callOrderApi(`/api/delivery-boy/orders/${orderId}/respond/`, { action });
+}
+function arrivedSeller(orderId) {
+  callOrderApi(`/api/delivery-boy/orders/${orderId}/arrived-seller/`, {});
+}
+function verifyPickup(orderId) {
+  const otp = (document.getElementById("potp_" + orderId)?.value || "").trim();
+  const qr = (document.getElementById("pqr_" + orderId)?.value || "").trim();
+  if (!otp && !qr) { alert("Enter Seller's 4-digit Pickup OTP or paste scanned QR code!"); return; }
+  callOrderApi(`/api/delivery-boy/orders/${orderId}/verify-pickup/`, { pickup_otp: otp, qr_code: qr }, "Pickup Successful!");
+}
+function markOutForDelivery(orderId) {
+  callOrderApi(`/api/delivery-boy/orders/${orderId}/out-for-delivery/`, {});
+}
+function arrivedCustomer(orderId) {
+  callOrderApi(`/api/delivery-boy/orders/${orderId}/arrived-customer/`, {});
+}
+function shareLiveGps(orderId) {
+  if (!navigator.geolocation) {
+    callOrderApi(`/api/delivery-boy/orders/${orderId}/location/`, { lat: 26.6486, lng: 84.9166 }, "Live Location synced (Motihari).");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => callOrderApi(`/api/delivery-boy/orders/${orderId}/location/`, { lat: pos.coords.latitude, lng: pos.coords.longitude }, "Live GPS Location shared with Customer!"),
+    () => callOrderApi(`/api/delivery-boy/orders/${orderId}/location/`, { lat: 26.6486, lng: 84.9166 }, "Live Location synced (Motihari).")
+  );
+}
+function verifyFinalDelivery(orderId, isCod) {
+  const otp = (document.getElementById("dotp_" + orderId)?.value || "").trim();
+  const codOk = isCod ? !!document.getElementById("codchk_" + orderId)?.checked : false;
+  if (isCod && !codOk) { alert("Tick 'COD Cash Collected' after collecting cash from customer!"); return; }
+  if (!otp || otp.length < 4) { alert("Enter Customer's 4-digit Delivery OTP from their ShopX App!"); return; }
+  callOrderApi(`/api/delivery-boy/orders/${orderId}/verify-delivery/`, { delivery_otp: otp, cod_cash_collected: codOk }, "Order Delivered!");
+}
+function reportOrderProblem(orderId) {
+  const issue_type = document.getElementById("iss_" + orderId)?.value || "";
+  const notes = (document.getElementById("issnote_" + orderId)?.value || "").trim();
+  if (!issue_type) { alert("Select a problem reason first!"); return; }
+  callOrderApi(`/api/orders/${orderId}/report-issue/`, { issue_type, notes }, "Problem reported to ShopX Admin!");
+}
+
 function renderOrders() {
   const list = (STATE.orders || []).filter(o => TAB === "DONE" ? o.status === "DELIVERED" : o.status !== "DELIVERED");
   const box = document.getElementById("ordersList");
@@ -255,59 +310,92 @@ function renderOrders() {
   box.innerHTML = list.map(o => {
     const a = o.shipping_address || {};
     const fullAddr = `${a.line1 || ""} ${a.landmark || ""}, ${o.delivery_block || "Motihari"}, Bihar - ${o.delivery_pincode || a.pincode || ""}`;
-    const phone = a.phone || "";
-    const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddr)}`;
-    const isPod = o.payment_method === "POD";
+    const phone = o.customer_phone || a.phone || "";
+    const sellerAddr = o.seller_pickup_address || "Motihari Partner Shop";
+    const mapUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullAddr)}`;
+    const sellerMapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sellerAddr)}`;
+    const isCod = (o.payment_method === "POD" && o.payment_status !== "PAID");
     const itemsHtml = (o.items || []).map(i => `• ${i.title} × ${i.quantity} (${i.selected_size || "Std"})`).join("<br>");
-    const isFood = (o.estimated_delivery || "").includes("1 Hour");
+    const pickedUp = !!o.pickup_verified;
+    const isPendingAccept = ["READY_FOR_PICKUP", "DELIVERY_BOY_ASSIGNED", "PACKED", "CONFIRMED"].includes(o.status);
+
     return `
       <div class="card">
         <div class="row">
           <b>#${o.order_number}</b>
-          <span class="badge ${o.status === "DELIVERED" ? "ok" : isFood ? "food" : ""}">${o.status}</span>
+          <span class="badge ${o.status === "DELIVERED" ? "ok" : ""}">${o.status.replace(/_/g, " ")}</span>
         </div>
-        <div style="font-size:12px;color:var(--mut);margin-top:4px">${o.estimated_delivery || ""} · Boy Payout: <b>₹${o.delivery_boy_payout}</b></div>
+        <div style="font-size:12px;color:var(--mut);margin-top:4px">
+          Distance: <b>${o.estimated_distance_km || 3.2} km</b> · Earnings: <b style="color:#15803D">₹${o.delivery_boy_payout}</b>
+        </div>
         <div class="addr">
-          <b>Customer:</b> ${a.full_name || "Customer"} (${phone})<br>
-          <b>Address:</b> ${fullAddr}<br>
-          <b>Items:</b><br>${itemsHtml || "Order Items"}<br>
-          <b>Collect Amount:</b> <span style="color:${isPod ? "#B45309" : "#15803D"};font-weight:800">${isPod ? "PAY ON DELIVERY ₹" + o.total_amount : "PREPAID (₹0 Collect)"}</span>
+          <b>🏪 Seller Pickup:</b> ${o.seller_shop_name || "ShopX Store"}<br>
+          <span style="color:var(--mut)">${sellerAddr}</span><br>
+          <b>📍 Customer Delivery:</b> ${o.customer_name || a.full_name || "Customer"} (${phone})<br>
+          <span style="color:var(--mut)">${fullAddr}</span><br>
+          <b>📦 Package:</b><br>${itemsHtml || "Order Items"}<br>
+          <b>💰 Payment:</b> <span style="color:${isCod ? "#B45309" : "#15803D"};font-weight:800">${isCod ? "COD — COLLECT ₹" + o.total_amount + " CASH" : "PREPAID ONLINE — COLLECT ₹0"}</span>
         </div>
+
         <div class="actions">
-          ${phone ? `<a class="btn soft" href="tel:${phone}">📞 Call</a>` : ""}
-          <a class="btn soft" target="_blank" href="${mapUrl}">📍 Navigate</a>
-          <a class="btn soft" target="_blank" href="/api/orders/${o.id}/invoice/">📄 Bill</a>
+          <a class="btn soft" target="_blank" href="${pickedUp ? mapUrl : sellerMapUrl}">🗺️ ${pickedUp ? "Customer Maps" : "Seller Maps"}</a>
+          ${phone ? `<a class="btn soft" href="tel:${phone}">📞 Call Customer</a>` : ""}
+          ${pickedUp && o.status !== "DELIVERED" ? `<button class="btn soft" onclick="shareLiveGps(${o.id})">📡 Share GPS</button>` : ""}
         </div>
+
         ${o.status !== "DELIVERED" ? `
-          <div class="actions">
-            <button class="btn warn" onclick="updateStatus(${o.id}, 'PICKED_UP')">Picked Up</button>
-            <button class="btn p" onclick="updateStatus(${o.id}, 'OUT_FOR_DELIVERY')">Out for Delivery</button>
-          </div>
-          ${isPod ? `
-            <select id="mode_${o.id}" onchange="togglePodMode(${o.id}, '${o.total_amount}')">
-              <option value="CASH">Pay on Delivery: Cash (Add to Cash in Hand)</option>
-              <option value="COMPANY_UPI_QR">Pay on Delivery: ShopX Official UPI QR (${STATE.company_upi_id})</option>
-            </select>
-            <div id="qr_${o.id}" class="qrbox hidden">
-              <div style="font-weight:800;color:var(--pd);margin-bottom:6px">Scan to Pay ShopX Directly: ₹${o.total_amount}</div>
-              <img id="qrimg_${o.id}" alt="ShopX UPI QR" />
-              <div style="font-size:12px;margin-top:4px">UPI ID: <b>${STATE.company_upi_id}</b></div>
-              <input id="utr_${o.id}" placeholder="Enter UPI UTR / Reference No." />
+          ${isPendingAccept ? `
+            <div class="actions" style="margin-top:10px">
+              <button class="btn ok" onclick="respondDelivery(${o.id}, 'ACCEPT')">✓ Accept Delivery</button>
+              <button class="btn danger" onclick="respondDelivery(${o.id}, 'REJECT')">✕ Reject (Auto-Reassign)</button>
             </div>
-          ` : ""}
-          <div class="otp-hint">🔐 Ask customer for the 4-digit Delivery OTP shown inside their ShopX App → My Orders screen.</div>
-          <input id="otp_${o.id}" type="number" placeholder="Enter Customer 4-Digit Delivery OTP" />
-          <div class="actions">
-            <button class="btn ok" onclick="submitDelivery(${o.id}, ${isPod})">✓ Verify OTP &amp; Deliver</button>
-            <button class="btn err" onclick="updateStatus(${o.id}, 'FAILED_ATTEMPT', {reason: prompt('Failed reason?', 'Customer unavailable') || 'Unavailable'})">✕ Failed</button>
-          </div>
-        ` : `<div style="margin-top:8px;font-size:12px;color:var(--ok);font-weight:700">✓ Delivered &amp; OTP Verified (${o.pod_collection_mode})</div>`}
+          ` : !pickedUp ? `
+            <div style="margin-top:10px;padding:10px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE">
+              <div style="font-size:12px;font-weight:800;color:#1D4ED8;margin-bottom:6px">🔒 GATE 1: SELLER PICKUP VERIFICATION</div>
+              ${o.status !== "ARRIVED_AT_SELLER" ? `<button class="btn p" style="width:100%;margin-bottom:8px" onclick="arrivedSeller(${o.id})">📍 Arrived at Seller Shop</button>` : `<div style="font-size:11px;color:#15803D;font-weight:700;margin-bottom:6px">✓ Marked Arrived at Seller — Ask Seller for Pickup OTP / QR</div>`}
+              <input id="potp_${o.id}" placeholder="Enter 4-Digit Seller Pickup OTP" maxlength="4" style="width:100%;padding:9px;border-radius:8px;border:1px solid #CBD5E1;margin-bottom:6px"/>
+              <input id="pqr_${o.id}" placeholder="Or Paste/Scan Seller QR Code (SHOPX-PICKUP:...)" style="width:100%;padding:9px;border-radius:8px;border:1px solid #CBD5E1;margin-bottom:8px"/>
+              <button class="btn ok" style="width:100%" onclick="verifyPickup(${o.id})">🔐 Verify Pickup OTP / QR & Collect Package</button>
+            </div>
+          ` : `
+            <div style="margin-top:10px;padding:10px;border-radius:10px;background:#F0FDF4;border:1px solid #BBF7D0">
+              <div style="font-size:12px;font-weight:800;color:#15803D;margin-bottom:6px">✓ PICKUP VERIFIED — GATE 2: CUSTOMER DELIVERY</div>
+              <div class="actions" style="margin-bottom:8px">
+                <button class="btn p" onclick="markOutForDelivery(${o.id})">🛵 Out for Delivery</button>
+                <button class="btn warn" onclick="arrivedCustomer(${o.id})">🏠 Arrived at Customer</button>
+              </div>
+              ${isCod ? `
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#B45309;margin:8px 0">
+                  <input type="checkbox" id="codchk_${o.id}"/> Confirmed: Collected ₹${o.total_amount} COD Cash
+                </label>
+              ` : `<div style="font-size:12px;color:#15803D;font-weight:700;margin-bottom:6px">✓ Online Paid — Do NOT collect cash</div>`}
+              <input id="dotp_${o.id}" placeholder="Enter Customer's 4-Digit Delivery OTP" maxlength="4" style="width:100%;padding:9px;border-radius:8px;border:1px solid #CBD5E1;margin-bottom:8px"/>
+              <button class="btn ok" style="width:100%" onclick="verifyFinalDelivery(${o.id}, ${isCod})">✅ Verify Customer OTP & Complete Delivery</button>
+            </div>
+          `}
+
+          <details style="margin-top:10px;border-top:1px dashed #E2E8F0;padding-top:8px">
+            <summary style="font-size:12px;font-weight:700;color:#DC2626;cursor:pointer">⚠️ Report Delivery / Seller Problem (Alerts Admin)</summary>
+            <select id="iss_${o.id}" style="width:100%;padding:8px;border-radius:8px;border:1px solid #CBD5E1;margin-top:6px">
+              <option value="">-- Select Exact Problem --</option>
+              <option value="SELLER_NOT_READY">Seller has not prepared order</option>
+              <option value="BOY_NOT_ARRIVED">Partner delay / unable to reach seller</option>
+              <option value="NO_PICKUP_OTP">Seller unable to provide Pickup OTP / QR</option>
+              <option value="PACKAGE_MISSING">Package missing or damaged</option>
+              <option value="CUSTOMER_NOT_HOME">Customer not available at address</option>
+              <option value="CUSTOMER_NO_ANSWER">Customer not answering phone call</option>
+              <option value="CUSTOMER_REFUSED">Customer refused to accept package</option>
+              <option value="CUSTOMER_REFUSED_COD">Customer refused COD payment</option>
+            </select>
+            <input id="issnote_${o.id}" placeholder="Optional details..." style="width:100%;padding:8px;border-radius:8px;border:1px solid #CBD5E1;margin-top:6px"/>
+            <button class="btn danger" style="width:100%;margin-top:6px" onclick="reportOrderProblem(${o.id})">🚨 Submit Problem & Alert Admin</button>
+          </details>
+        ` : `<div style="margin-top:8px;font-size:12px;font-weight:700;color:#15803D">✅ Delivered & Verified via Customer OTP</div>`}
       </div>
     `;
   }).join("");
 }
 
-if (TOKEN) loadDashboard();
 </script>
 </body>
 </html>"""

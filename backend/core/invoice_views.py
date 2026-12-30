@@ -1,3 +1,4 @@
+from django.utils.html import escape
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from .models import Order
@@ -11,7 +12,7 @@ def order_invoice_html(request, order_id):
     seller = first_item.seller if first_item else None
 
     rows = "".join(
-        f"<tr><td>{i.title} ({i.selected_size or 'Std'})</td><td>{i.quantity}</td>"
+        f"<tr><td>{escape(str(i.title))} ({escape(str(i.selected_size or 'Std'))})</td><td>{i.quantity}</td>"
         f"<td style='text-align:right'>₹{i.price}</td>"
         f"<td style='text-align:right'>₹{i.price * i.quantity}</td></tr>"
         for i in order.items.all()
