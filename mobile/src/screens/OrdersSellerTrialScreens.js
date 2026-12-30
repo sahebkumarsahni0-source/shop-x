@@ -51,6 +51,20 @@ function formatDateShort(iso) {
 /* =========================================================================
    1. MY ORDERS + PREMIUM FLIPKART SELLER HUB + CART-LINKED AI TRIAL ROOM
    ========================================================================= */
+
+function resolveOrderThumb(order, catalog) {
+  const first = (order?.items && order.items[0]) || null;
+  if (first?.thumbnail_url && String(first.thumbnail_url).startsWith("http")) return first.thumbnail_url;
+  if (first && Array.isArray(catalog)) {
+    const byId = catalog.find((p) => String(p.id) === String(first.product));
+    if (byId?.thumbnail_url) return byId.thumbnail_url;
+    const tLow = String(first.title || "").toLowerCase();
+    const byTitle = catalog.find((p) => String(p.title || "").toLowerCase() === tLow || tLow.includes(String(p.brand || "___").toLowerCase()));
+    if (byTitle?.thumbnail_url) return byTitle.thumbnail_url;
+  }
+  return "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600";
+}
+
 export function MyOrdersScreen({ route, navigation }) {
   const {
     user,
@@ -1697,28 +1711,190 @@ export function MyOrdersScreen({ route, navigation }) {
         </View>
       </Modal>
 
-      {/* Order Details Modal */}
-      <Modal visible={!!detailOrder} transparent animationType="slide" onRequestClose={() => setDetailOrder(null)}>
-        <View style={styles.modalBg}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Order #{detailOrder?.order_number}</Text>
-            <Text style={{ fontSize: 13, color: "#475569", marginBottom: 8 }}>
-              Status: <Text style={{ fontWeight: "900", color: "#1565FF" }}>{detailOrder?.status}</Text> · Total: ₹{detailOrder?.total_amount}
-            </Text>
-            <View style={styles.otpStrip}>
-              <Ionicons name="lock-closed" size={16} color="#1565FF" />
-              <Text style={styles.otpStripTxt}>
-                Customer Delivery OTP: <Text style={styles.otpStripNum}>{detailOrder?.delivery_otp || "4829"}</Text>
-              </Text>
-            </View>
-            <Text style={{ fontSize: 12.5, color: "#334155", marginTop: 10 }}>
-              Delivery PIN: {detailOrder?.delivery_pincode || detailOrder?.shipping_address?.pincode || "845437"}
-            </Text>
-            <TouchableOpacity style={[styles.blueBtn, { marginTop: 14 }]} onPress={() => setDetailOrder(null)}>
-              <Text style={styles.blueBtnTxt}>Close</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+      {/* Premium Mockup-Matched ShopX Track Order Modal */}
+      <Modal visible={!!detailOrder} animationType="slide" onRequestClose={() => setDetailOrder(null)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: "#F3F7FF" }}>
+          {detailOrder && (() => {
+            const firstIt = (detailOrder.items && detailOrder.items[0]) || {};
+            const thumb = resolveOrderThumb(detailOrder, products);
+            const otpStr = String(detailOrder.delivery_otp || "----").padEnd(4, "-");
+            const st = String(detailOrder.status || "CONFIRMED").toUpperCase();
+            const steps = [
+              { label: "Order Placed & Accepted", sub: "Confirmed by ShopX Seller", done: true },
+              { label: "Packed & Pickup OTP Verified", sub: detailOrder.pickup_verified ? "Verified via Seller Pickup OTP" : "Preparing at Seller Store", done: !!detailOrder.pickup_verified || ["PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVED_AT_CUSTOMER", "DELIVERED"].includes(st) },
+              { label: "Picked Up by Partner", sub: detailOrder.delivery_boy_name ? `${detailOrder.delivery_boy_name} · ShopX Express` : "ShopX Motihari Express", done: ["PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVED_AT_CUSTOMER", "DELIVERED"].includes(st) },
+              { label: "Out for Delivery — Live Now", sub: "On the way to your doorstep", done: ["OUT_FOR_DELIVERY", "ARRIVED_AT_CUSTOMER", "DELIVERED"].includes(st), active: ["OUT_FOR_DELIVERY", "ARRIVED_AT_CUSTOMER"].includes(st) },
+              { label: "Delivered via OTP", sub: st === "DELIVERED" ? "Delivered & Verified ✓" : "Pending customer OTP verification", done: st === "DELIVERED" },
+            ];
+            const canCancel = !["DELIVERED", "CANCELLED", "REFUNDED"].includes(st);
+            const addr = detailOrder.shipping_address || {};
+            const mapQ = encodeURIComponent(`${addr.line1 || ""} ${detailOrder.delivery_block || "Motihari"} Bihar ${detailOrder.delivery_pincode || ""}`);
+
+            return (
+              <View style={{ flex: 1 }}>
+                {/* Header */}
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: "#FFF", paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: "#E2E8F0" }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                    <TouchableOpacity onPress={() => setDetailOrder(null)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#EFF6FF", alignItems: "center", justifyContent: "center" }}>
+                      <Ionicons name="arrow-back" size={20} color="#1565FF" />
+                    </TouchableOpacity>
+                    <View>
+                      <Text style={{ fontSize: 16, fontWeight: "900", color: "#0F172A" }}>ShopX Track Order</Text>
+                      <Text style={{ fontSize: 11, color: "#64748B", fontWeight: "700" }}>#{detailOrder.order_number}</Text>
+                    </View>
+                  </View>
+                  <TouchableOpacity
+                    style={{ backgroundColor: "#1565FF", paddingHorizontal: 12, paddingVertical: 7, borderRadius: 99 }}
+                    onPress={() => Linking.openURL("https://wa.me/916302802976?text=Help%20with%20Order%20" + detailOrder.order_number)}
+                  >
+                    <Text style={{ color: "#FFF", fontSize: 12, fontWeight: "800" }}>? Help</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <ScrollView contentContainerStyle={{ padding: 14, paddingBottom: 96 }}>
+                  {/* Product Summary Card */}
+                  <View style={{ backgroundColor: "#FFF", borderRadius: 18, padding: 14, borderWidth: 1, borderColor: "#E2EBF8" }}>
+                    <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                      <Text style={{ fontSize: 12, fontWeight: "800", color: "#475569" }}>Order ID: #{detailOrder.order_number}</Text>
+                      <View style={{ backgroundColor: st === "CANCELLED" ? "#FEE2E2" : "#DCFCE7", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99 }}>
+                        <Text style={{ fontSize: 11, fontWeight: "900", color: st === "CANCELLED" ? "#DC2626" : "#15803D" }}>{st.replace(/_/g, " ")}</Text>
+                      </View>
+                    </View>
+                    <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+                      <Image source={{ uri: thumb }} style={{ width: 76, height: 76, borderRadius: 14, backgroundColor: "#F1F5F9" }} resizeMode="cover" />
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 15, fontWeight: "900", color: "#0F172A" }} numberOfLines={2}>{firstIt.title || "ShopX Order"}</Text>
+                        <Text style={{ fontSize: 12, color: "#64748B", marginTop: 3 }}>
+                          Size: {firstIt.selected_size || "Std"} · Qty: {firstIt.quantity || 1}
+                        </Text>
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 5 }}>
+                          <Text style={{ fontSize: 17, fontWeight: "900", color: "#1565FF" }}>₹{Math.round(Number(detailOrder.total_amount || 0))}</Text>
+                          <View style={{ backgroundColor: "#ECFDF5", paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6 }}>
+                            <Text style={{ fontSize: 10.5, fontWeight: "800", color: "#15803D" }}>{detailOrder.payment_method}</Text>
+                          </View>
+                        </View>
+                      </View>
+                    </View>
+                  </View>
+
+                  {/* Highlighted Royal Blue + Gold In-App Delivery OTP Card */}
+                  <LinearGradient colors={["#0E34A0", "#1565FF"]} style={{ borderRadius: 18, padding: 14, marginTop: 12, borderWidth: 1.5, borderColor: "#FACC15" }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                        <Ionicons name="lock-closed" size={20} color="#FACC15" />
+                        <Text style={{ color: "#FFF", fontSize: 13.5, fontWeight: "900" }}>In-App Delivery OTP:</Text>
+                      </View>
+                      <View style={{ flexDirection: "row", gap: 6 }}>
+                        {otpStr.slice(0, 4).split("").map((d, i) => (
+                          <View key={i} style={{ width: 32, height: 34, borderRadius: 8, backgroundColor: "rgba(255,255,255,0.16)", borderWidth: 1.2, borderColor: "#FACC15", alignItems: "center", justifyContent: "center" }}>
+                            <Text style={{ color: "#FFF", fontSize: 17, fontWeight: "900" }}>{d}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    </View>
+                    <Text style={{ color: "#DBEAFE", fontSize: 11, marginTop: 8, fontWeight: "600" }}>
+                      🛡️ Share only with ShopX Delivery Partner at your doorstep to verify delivery.
+                    </Text>
+                  </LinearGradient>
+
+                  {/* Live Delivery Partner + Call / Live Map Card */}
+                  <View style={{ backgroundColor: "#FFF", borderRadius: 18, padding: 14, marginTop: 12, borderWidth: 1, borderColor: "#E2EBF8" }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: "#DBEAFE", alignItems: "center", justifyContent: "center" }}>
+                        <Ionicons name="bicycle" size={22} color="#1565FF" />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 14, fontWeight: "900", color: "#0F172A" }}>
+                          {detailOrder.delivery_boy_name || "ShopX Motihari Express"}
+                        </Text>
+                        <Text style={{ fontSize: 12, color: "#64748B", marginTop: 1 }}>
+                          {detailOrder.estimated_delivery || "Motihari 2-Day Express"} · PIN {detailOrder.delivery_pincode || "845401"}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
+                      <TouchableOpacity
+                        style={{ flex: 1, backgroundColor: "#EFF6FF", borderRadius: 12, paddingVertical: 11, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 6 }}
+                        onPress={() => Linking.openURL(`tel:${detailOrder.delivery_boy_phone || "+916302802976"}`)}
+                      >
+                        <Ionicons name="call" size={16} color="#1565FF" />
+                        <Text style={{ color: "#1565FF", fontWeight: "900", fontSize: 13 }}>Call Partner</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={{ flex: 1, backgroundColor: "#1565FF", borderRadius: 12, paddingVertical: 11, alignItems: "center", flexDirection: "row", justifyContent: "center", gap: 6 }}
+                        onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${mapQ}`)}
+                      >
+                        <Ionicons name="navigate" size={16} color="#FFF" />
+                        <Text style={{ color: "#FFF", fontWeight: "900", fontSize: 13 }}>Live Map</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+
+                  {/* Vertical Delivery Progress Timeline */}
+                  <View style={{ backgroundColor: "#FFF", borderRadius: 18, padding: 16, marginTop: 12, borderWidth: 1, borderColor: "#E2EBF8" }}>
+                    <Text style={{ fontSize: 15, fontWeight: "900", color: "#0F172A", marginBottom: 14 }}>Delivery Progress</Text>
+                    {steps.map((s, idx) => (
+                      <View key={idx} style={{ flexDirection: "row", gap: 12, marginBottom: idx === steps.length - 1 ? 0 : 14 }}>
+                        <View style={{ alignItems: "center" }}>
+                          <View style={{
+                            width: 24, height: 24, borderRadius: 12,
+                            backgroundColor: s.active ? "#1565FF" : s.done ? "#16A34A" : "#E2E8F0",
+                            alignItems: "center", justifyContent: "center",
+                          }}>
+                            <Ionicons name={s.active ? "bicycle" : s.done ? "checkmark" : "ellipse-outline"} size={13} color={s.done || s.active ? "#FFF" : "#94A3B8"} />
+                          </View>
+                          {idx < steps.length - 1 && (
+                            <View style={{ width: 2, height: 24, backgroundColor: s.done ? "#16A34A" : "#E2E8F0", marginTop: 2 }} />
+                          )}
+                        </View>
+                        <View style={{ flex: 1, paddingTop: 1 }}>
+                          <Text style={{ fontSize: 13.5, fontWeight: "800", color: s.active ? "#1565FF" : s.done ? "#0F172A" : "#94A3B8" }}>{s.label}</Text>
+                          <Text style={{ fontSize: 11.5, color: "#64748B", marginTop: 2 }}>{s.sub}</Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                </ScrollView>
+
+                {/* Sticky Bottom Action Bar: Cancel Order + Download Invoice / Return */}
+                <View style={{ position: "absolute", bottom: 0, left: 0, right: 0, backgroundColor: "#FFF", paddingHorizontal: 14, paddingVertical: 12, borderTopWidth: 1, borderTopColor: "#E2E8F0", flexDirection: "row", gap: 10 }}>
+                  {canCancel ? (
+                    <TouchableOpacity
+                      style={{ flex: 1, borderWidth: 1.5, borderColor: "#EF4444", borderRadius: 12, paddingVertical: 12, alignItems: "center" }}
+                      onPress={async () => {
+                        await cancelOrder(detailOrder.id);
+                        setDetailOrder(null);
+                        showToast({ type: "info", title: "Order Cancelled", message: `Order #${detailOrder.order_number} has been cancelled.` });
+                      }}
+                    >
+                      <Text style={{ color: "#EF4444", fontWeight: "900", fontSize: 13.5 }}>Cancel Order</Text>
+                    </TouchableOpacity>
+                  ) : st === "DELIVERED" ? (
+                    <TouchableOpacity
+                      style={{ flex: 1, borderWidth: 1.5, borderColor: "#D97706", borderRadius: 12, paddingVertical: 12, alignItems: "center" }}
+                      onPress={async () => {
+                        try {
+                          await api.post(`/orders/${detailOrder.id}/return-request/`, { reason: "Customer return request" });
+                          refreshOrders();
+                          setDetailOrder(null);
+                          showToast({ type: "success", title: "Return Requested", message: "ShopX team will review your return shortly." });
+                        } catch {}
+                      }}
+                    >
+                      <Text style={{ color: "#D97706", fontWeight: "900", fontSize: 13.5 }}>Request Return</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                  <TouchableOpacity
+                    style={{ flex: 1, backgroundColor: "#1565FF", borderRadius: 12, paddingVertical: 12, alignItems: "center" }}
+                    onPress={() => Linking.openURL(`${API_ORIGIN}/api/orders/${detailOrder.id}/invoice/`)}
+                  >
+                    <Text style={{ color: "#FFF", fontWeight: "900", fontSize: 13.5 }}>Download Invoice</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            );
+          })()}
+        </SafeAreaView>
       </Modal>
 
       {/* Rate Product Modal */}

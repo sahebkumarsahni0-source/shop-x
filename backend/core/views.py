@@ -129,15 +129,19 @@ def register_view(request):
 @api_view(["POST"])
 @permission_classes([permissions.AllowAny])
 def login_view(request):
-    identifier = request.data.get("identifier") or request.data.get("username") or request.data.get("phone")
+    identifier = str(request.data.get("identifier") or request.data.get("email") or request.data.get("username") or request.data.get("phone") or "").strip()
     password = request.data.get("password", "")
     user = authenticate(username=identifier, password=password)
     if not user and identifier:
-        matched = User.objects.filter(phone=identifier).first() or User.objects.filter(email=identifier).first()
+        matched = (
+            User.objects.filter(email__iexact=identifier).first()
+            or User.objects.filter(username__iexact=identifier).first()
+            or User.objects.filter(phone=identifier).first()
+        )
         if matched and matched.check_password(password):
             user = matched
     if not user:
-        return Response({"error": "Invalid credentials"}, status=401)
+        return Response({"error": "Invalid Gmail or password."}, status=401)
     return Response(_tokens_for_user(user))
 
 
@@ -345,7 +349,20 @@ def my_notifications_view(request):
 @permission_classes([IsDeliveryOrAdmin])
 def delivery_boy_dashboard(request):
     boy = request.user if (request.user.is_authenticated and request.user.role == "DELIVERY") else User.objects.filter(role="DELIVERY").first()
-    orders = Order.objects.filter(assigned_delivery_boy=boy).order_by("-created_at") if boy else Order.objects.none()
+    if boy:
+        raw_orders = (
+            Order.objects.filter(
+                Q(assigned_delivery_boy=boy)
+                | Q(assigned_delivery_boy__isnull=True, status__in=["READY_FOR_PICKUP", "PACKED"])
+            )
+            .select_related("customer", "assigned_delivery_boy")
+            .prefetch_related("items__seller", "items__product")
+            .distinct()
+            .order_by("-created_at")[:60]
+        )
+        orders = [o for o in raw_orders if boy.id not in (o.rejected_delivery_boy_ids or [])]
+    else:
+        orders = []
     cod_collected = DeliveryBoyLedger.objects.filter(delivery_boy=boy, entry_type="COD_CASH_COLLECTED").aggregate(s=Sum("amount"))["s"] or Decimal("0.00")
     cod_deposited = DeliveryBoyLedger.objects.filter(delivery_boy=boy, entry_type="ADMIN_CASH_HANDOVER").aggregate(s=Sum("amount"))["s"] or Decimal("0.00")
     earnings = DeliveryBoyLedger.objects.filter(delivery_boy=boy, entry_type="DELIVERY_PAYOUT_EARNED").aggregate(s=Sum("amount"))["s"] or Decimal("0.00")
@@ -1563,3 +1580,14 @@ def admin_security_overview_view(request):
         "recent_issues": OrderIssueSerializer(OrderIssue.objects.all()[:20], many=True).data,
         "recent_tickets": SupportTicketSerializer(SupportTicket.objects.all()[:20], many=True).data,
     })
+
+
+@api_view(["POST"])
+@permission_classes([IsAdminUserRole])
+def admin_seed_100_products_view(request):
+    """Deletes old broken products and seeds 100 fresh verified products owned by sahebkumarsahni0@gmail.com."""
+    from .management.commands.seed_shopx import run_shopx_seed
+    reset = bool(request.data.get("reset", True))
+    res = run_shopx_seed(reset_products=reset)
+    log_security_event(request, "CATALOG_RESEED_100", "INFO", f"Seeded {res.get('total_products')} products for {res.get('seller_email')}")
+    return Response({"ok": True, **res, "message": f"100 Fresh Products ready under {res.get('seller_email')}!"})

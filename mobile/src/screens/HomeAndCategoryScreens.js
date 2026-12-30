@@ -22,11 +22,24 @@ const { width: SCREEN_W } = Dimensions.get("window");
 const CARD_3_W = Math.floor((SCREEN_W - 24 - 12) / 3);
 const CARD_2_W = Math.floor((SCREEN_W - 24 - 10) / 2);
 
-const FALLBACK_IMG = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600";
+const CAT_FALLBACKS = {
+  mobiles: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=600",
+  women: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600",
+  men: "https://images.unsplash.com/photo-1542272604-787c3835535d?w=600",
+  shoes: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
+  electronics: "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600",
+  beauty: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600",
+  home: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=600",
+  food: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=600",
+};
+const FALLBACK_IMG = CAT_FALLBACKS.mobiles;
 
-export function SafeImage({ uri, style, resizeMode = "cover" }) {
+export function SafeImage({ uri, style, resizeMode = "cover", category = "" }) {
   const [failed, setFailed] = useState(false);
-  const src = !failed && uri && String(uri).startsWith("http") ? uri : FALLBACK_IMG;
+  const catKey = String(category || "").toLowerCase();
+  const fb = Object.keys(CAT_FALLBACKS).find((k) => catKey.includes(k));
+  const fallbackUri = fb ? CAT_FALLBACKS[fb] : FALLBACK_IMG;
+  const src = !failed && uri && String(uri).startsWith("http") ? uri : fallbackUri;
   return (
     <Image
       source={{ uri: src }}
@@ -67,7 +80,7 @@ export function ProductCard3Col({ product, onPress, onAdd, onBuy, wishlisted, on
   return (
     <TouchableOpacity style={styles.c3Card} activeOpacity={0.9} onPress={onPress}>
       <View style={styles.c3ImgWrap}>
-        <SafeImage uri={product.thumbnail_url} style={styles.c3Img} resizeMode="cover" />
+        <SafeImage uri={product.thumbnail_url} category={product.category_slug || product.category_name} style={styles.c3Img} resizeMode="cover" />
         <View style={styles.c3DiscBadge}>
           <Text style={styles.c3DiscTxt}>{pct}% OFF</Text>
         </View>
@@ -122,7 +135,7 @@ export function ProductCard2Col({ product, onPress, onAdd, onBuy, wishlisted, on
       </View>
 
       <View style={styles.c2ImgWrap}>
-        <SafeImage uri={product.thumbnail_url} style={styles.c2Img} resizeMode="cover" />
+        <SafeImage uri={product.thumbnail_url} category={product.category_slug || product.category_name} style={styles.c2Img} resizeMode="cover" />
       </View>
 
       <Text style={styles.c2Title} numberOfLines={2}>
@@ -423,7 +436,7 @@ export function HomeScreen({ navigation }) {
                     color={isWishlisted(p.id) ? "#EF4444" : "#1565FF"}
                   />
                 </TouchableOpacity>
-                <SafeImage uri={p.thumbnail_url} style={styles.trendImg} resizeMode="cover" />
+                <SafeImage uri={p.thumbnail_url} category={p.category_slug || p.category_name} style={styles.trendImg} resizeMode="cover" />
                 <Text style={styles.trendName} numberOfLines={1}>
                   {p.title}
                 </Text>

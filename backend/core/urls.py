@@ -67,4 +67,5 @@ urlpatterns = [
     path("coupons/validate/", views.coupon_validate_view),
     path("payments/razorpay/webhook/", views.razorpay_webhook_view),
     path("admin-panel/security/", views.admin_security_overview_view),
+    path("admin-panel/seed-100-products/", views.admin_seed_100_products_view),
 ]

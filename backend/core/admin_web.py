@@ -492,30 +492,41 @@ ADMIN_PORTAL_HTML = r"""<!DOCTYPE html>
     <div class="crumb">ShopX Admin / <b id="pageTitle">Dashboard Overview</b></div>
     <input class="search" id="globalSearch" placeholder="Search orders, sellers, PIN codes, products..." oninput="renderTab()" />
     <a href="/delivery/" target="_blank" class="btn">Delivery Portal</a>
-    <button class="btn btn-primary" onclick="loadData()">Refresh</button>
+    <button class="btn" style="background:#FACC15;color:#0F172A;font-weight:800" onclick="seed100Products()">Seed 100 Products</button> <button class="btn btn-primary" onclick="loadData()">Refresh</button>
   </header>
   <section class="content" id="content"></section>
 </main>
 
 <script>
 const TABS = [
-  ["dashboard", "Dashboard", "🏠"],
-  ["orders", "Orders", "🛒"],
-  ["sellers", "Sellers", "🏪"],
-  ["customers", "Customers", "👥"],
-  ["products", "Products", "📦"],
-  ["categories", "Categories", "▦"],
-  ["payments", "Payments & Refunds", "💳"],
-  ["coupons", "Coupons", "🎟️"],
-  ["banners", "Banners", "🖼️"],
-  ["zones", "PIN Codes (Motihari)", "📍"],
-  ["delivery", "Delivery & Courier", "🛵"],
-  ["reports", "Reports", "📊"],
-  ["security", "Security & Support", "🛡️"],
-  ["settings", "Roles & Settings", "⚙️"],
+  ["dashboard", "Dashboard", "&#9635;"],
+  ["orders", "Orders", "&#9776;"],
+  ["sellers", "Sellers", "&#9733;"],
+  ["customers", "Customers", "&#9786;"],
+  ["products", "Products", "&#9638;"],
+  ["categories", "Categories", "&#9641;"],
+  ["payments", "Payments & Refunds", "&#8377;"],
+  ["coupons", "Coupons", "%"],
+  ["banners", "Banners", "&#9634;"],
+  ["zones", "PIN Codes (Motihari)", "&#9673;"],
+  ["delivery", "Delivery & Courier", "&#10148;"],
+  ["reports", "Reports", "&#9636;"],
+  ["security", "Security & Support", "&#9888;"],
+  ["settings", "Roles & Settings", "&#9881;"],
 ];
 let STATE = null, TAB = "dashboard", TOKEN = localStorage.getItem("shopx_adm_token") || "";
 
+async function seed100Products(){
+  if(!confirm("Delete old broken products and load 100 fresh verified products under sahebkumarsahni0@gmail.com?")) return;
+  const r = await fetch("/api/admin-panel/seed-100-products/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
+    body: JSON.stringify({ reset: true })
+  });
+  const d = await r.json();
+  alert(d.message || d.error || "Done!");
+  loadData();
+}
 function buildNav(){
   document.getElementById("navMenu").innerHTML = TABS.map(([id,lbl,ico]) =>
     `<button class="${TAB===id?'active':''}" onclick="switchTab('${id}','${lbl}')">${ico} <span>${lbl}</span></button>`
@@ -551,7 +562,7 @@ async function apiPost(payload){
     body: JSON.stringify(payload)
   });
   const d = await r.json();
-  if(!r.ok){ alert(d.error || "Action failed"); return null; }
+  if(!r.ok){ const errTxt = await r.text(); document.getElementById("mainContent").innerHTML = `<div class="card" style="border-left:4px solid #DC2626"><h3>Unable to load Admin Data (HTTP ${r.status})</h3><p style="color:#64748B;margin-top:6px">${errTxt.slice(0,220)}</p><button class="btn btn-primary" style="margin-top:10px" onclick="logout()">Re-Login as Admin</button></div>`; alert(d.error || "Action failed"); return null; }
   await loadData(); return d;
 }
 async function loadData(){

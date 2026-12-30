@@ -1,3 +1,4 @@
+import { sendRealPhoneNotification } from "../utils/notify";
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -999,6 +1000,13 @@ export function UpiPaymentScreen({ route, navigation }) {
    5. STEP 4 — ORDER PLACED SUCCESSFULLY! (Separate Screen — Exact 1000024652.png Bottom-Right)
    ========================================================================= */
 export function OrderSuccessScreen({ route, navigation }) {
+  useEffect(() => {
+    const o = route?.params?.order;
+    sendRealPhoneNotification(
+      "🎉 ShopX Order Confirmed!",
+      `Order #${o?.order_number || ""} placed! Your In-App Delivery OTP is ${o?.delivery_otp || "ready in My Orders"}.`
+    );
+  }, []);
   const order = route?.params?.order || {};
   const orderNum = order.order_number || `SX${Date.now().toString().slice(-10)}`;
   const deliveryOtp = order.delivery_otp || "4829";
