@@ -6,6 +6,8 @@ SEED_PRODUCTS = [{'id': 1, 'category_slug': 'mobiles', 'category_name': 'Mobiles
 
 
 def run_shopx_seed(reset_products=False):
+    from core.apps import _ensure_v4_schema
+    _ensure_v4_schema()
     """Seeds default accounts, zones, banners, coupons, and 100 fresh products owned by sahebkumarsahni0@gmail.com."""
     # 1. Core Accounts
     admin, _ = User.objects.get_or_create(
@@ -64,7 +66,7 @@ def run_shopx_seed(reset_products=False):
     for pin, blk, days, food_ok in zones:
         ServiceableZone.objects.update_or_create(
             pincode=pin,
-            defaults={"block_name": blk, "estimated_days": days, "is_active": True},
+            defaults={"block_name": blk, "sla_days": days, "supports_1hr_food": food_ok, "is_active": True},
         )
 
     # 4. Categories
@@ -103,12 +105,11 @@ def run_shopx_seed(reset_products=False):
                 "sizes": item["sizes"],
                 "colors": item["colors"],
                 "thumbnail_url": item["thumbnail_url"],
-                "gallery_urls": [item["thumbnail_url"]],
+                "images": [item["thumbnail_url"]],
                 "rating": Decimal(str(item["rating"])),
                 "supports_foot_scanner": item["supports_foot_scanner"],
                 "supports_cloth_tryon": item["supports_cloth_tryon"],
                 "is_approved": True,
-                "is_active": True,
             },
         )
         if created:
