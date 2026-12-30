@@ -1,3 +1,4 @@
+import os
 from django.db import transaction
 import hashlib
 import hmac
@@ -10,9 +11,10 @@ import requests as http_requests
 from django.conf import settings as django_settings
 from .permissions import IsAdminRole, IsDeliveryOrAdmin, IsSellerOrAdmin
 from django.contrib.auth import authenticate
-from django.db.models import Avg, Sum
+from django.db.models import Avg, Q, Sum
 from django.utils import timezone
 from rest_framework import permissions, viewsets
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -26,6 +28,7 @@ from .finance_services import (
     send_event_notification,
 )
 from .models import (
+    Address,
     CartItem,
     Category,
     Coupon,
@@ -1552,7 +1555,7 @@ def razorpay_webhook_view(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAdminUserRole])
+@permission_classes([IsAdminRole])
 def admin_security_overview_view(request):
     """Admin Security Control Center API: live health, alerts, tickets, order issues & audit logs."""
     from django.db import connection
@@ -1566,7 +1569,7 @@ def admin_security_overview_view(request):
     return Response({
         "server_status": "HEALTHY",
         "database_status": "CONNECTED (PostgreSQL SSL)" if db_ok else "ERROR",
-        "debug_mode": bool(getattr(settings, "DEBUG", False)),
+        "debug_mode": bool(getattr(django_settings, "DEBUG", False)),
         "rate_limiting": "ACTIVE (DRF Scoped Throttling)",
         "total_users": User.objects.count(),
         "total_orders": Order.objects.count(),
@@ -1583,7 +1586,7 @@ def admin_security_overview_view(request):
 
 
 @api_view(["POST"])
-@permission_classes([IsAdminUserRole])
+@permission_classes([IsAdminRole])
 def admin_seed_100_products_view(request):
     """Deletes old broken products and seeds 100 fresh verified products owned by sahebkumarsahni0@gmail.com."""
     from .management.commands.seed_shopx import run_shopx_seed

@@ -618,3 +618,6 @@ if (TOKEN) showApp();
 
 def delivery_portal_page(request):
     return HttpResponse(DELIVERY_PORTAL_HTML, content_type="text/html; charset=utf-8")
+
+# Backward-compatible alias for shopx_backend/urls.py
+delivery_partner_web_app = delivery_portal_page
