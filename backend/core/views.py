@@ -93,9 +93,6 @@ def _tokens_for_user(user):
     }
 
 
-@api_view(["POST"])
-@permission_classes([permissions.AllowAny])
-
 def _sanitize_plain(val, max_len=160):
     """Strips HTML/script tags to prevent stored XSS (Attack #1)."""
     import re
@@ -104,28 +101,36 @@ def _sanitize_plain(val, max_len=160):
     s = re.sub(r"<[^>]+>", "", s)
     return s.strip()[:max_len]
 
+
+@api_view(["POST"])
+@permission_classes([permissions.AllowAny])
 def register_view(request):
-    username = _sanitize_plain(request.data.get("username") or request.data.get("phone") or request.data.get("email"), 80)
-    password = request.data.get("password") or "shopx1234"
-    role = request.data.get("role", "CUSTOMER").upper()
+    username = _sanitize_plain(request.data.get("username") or request.data.get("email") or request.data.get("phone"), 80).lower()
+    email = _sanitize_plain(request.data.get("email") or (username if "@" in username else ""), 120).lower()
+    password = str(request.data.get("password") or "").strip()
+    role = str(request.data.get("role", "CUSTOMER")).upper()
     if role not in ("CUSTOMER", "SELLER", "DELIVERY"):
         role = "CUSTOMER"
     if not username:
-        return Response({"error": "Phone or email is required"}, status=400)
-    if User.objects.filter(username=username).exists():
-        return Response({"error": "Account already exists"}, status=400)
-
-    user = User.objects.create_user(
-        username=username,
-        email=request.data.get("email", ""),
-        phone=request.data.get("phone", ""),
-        first_name=request.data.get("full_name", "ShopX User"),
-        role=role,
-        shop_name=request.data.get("shop_name", ""),
-        assigned_block=request.data.get("assigned_block", "Motihari"),
-        vehicle_number=request.data.get("vehicle_number", ""),
-        password=password,
-    )
+        return Response({"error": "Gmail or phone is required."}, status=400)
+    if len(password) < 4:
+        return Response({"error": "Password must be at least 4 characters."}, status=400)
+    if User.objects.filter(Q(username__iexact=username) | (Q(email__iexact=email) if email else Q(pk=-1))).exists():
+        return Response({"error": "This Gmail is already registered. Please use Login or enter a different Gmail."}, status=400)
+    try:
+        user = User.objects.create_user(
+            username=username,
+            email=email,
+            phone=_sanitize_plain(request.data.get("phone", ""), 20),
+            first_name=_sanitize_plain(request.data.get("full_name", "ShopX User"), 60),
+            role=role,
+            shop_name=_sanitize_plain(request.data.get("shop_name", ""), 100),
+            assigned_block=_sanitize_plain(request.data.get("assigned_block", "Motihari"), 60),
+            vehicle_number=_sanitize_plain(request.data.get("vehicle_number", ""), 30),
+            password=password,
+        )
+    except Exception as exc:
+        return Response({"error": f"Could not create account: {str(exc)[:120]}"}, status=400)
     return Response(_tokens_for_user(user), status=201)
 
 
@@ -134,17 +139,15 @@ def register_view(request):
 def login_view(request):
     identifier = str(request.data.get("identifier") or request.data.get("email") or request.data.get("username") or request.data.get("phone") or "").strip()
     password = request.data.get("password", "")
-    user = authenticate(username=identifier, password=password)
-    if not user and identifier:
-        matched = (
-            User.objects.filter(email__iexact=identifier).first()
-            or User.objects.filter(username__iexact=identifier).first()
-            or User.objects.filter(phone=identifier).first()
-        )
-        if matched and matched.check_password(password):
-            user = matched
-    if not user:
+    if not identifier or not password:
+        return Response({"error": "Please enter Gmail/phone and password."}, status=400)
+    user = User.objects.filter(
+        Q(email__iexact=identifier) | Q(username__iexact=identifier) | Q(phone=identifier)
+    ).first()
+    if not user or not user.check_password(password):
         return Response({"error": "Invalid Gmail or password."}, status=401)
+    if not user.is_active:
+        return Response({"error": "This account is disabled."}, status=403)
     return Response(_tokens_for_user(user))
 
 
@@ -198,7 +201,27 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         seller = self.request.user if self.request.user.is_authenticated else User.objects.filter(role="SELLER").first()
-        serializer.save(seller=seller)
+        cat = serializer.validated_data.get("category")
+        if not cat:
+            raw_slug = str(self.request.data.get("category_slug") or "").strip().lower()
+            raw_name = str(self.request.data.get("category_name") or "").strip()
+            slug_map = {
+                "mobiles": "mobiles", "mobile": "mobiles",
+                "women": "women", "fashion": "women",
+                "men": "men", "gents": "men",
+                "shoes": "shoes", "footwear": "shoes",
+                "electronics": "electronics",
+                "beauty": "beauty",
+                "home": "home", "grocery": "home",
+                "food": "food", "food (1 hr)": "food", "food 1-hr": "food",
+            }
+            target_slug = slug_map.get(raw_slug) or slug_map.get(raw_name.lower()) or "women"
+            cat = Category.objects.filter(slug__iexact=target_slug).first()
+            if not cat:
+                cat, _ = Category.objects.get_or_create(slug=target_slug, defaults={"name": raw_name or target_slug.title()})
+        thumb = str(self.request.data.get("thumbnail_url") or "").strip()
+        imgs = serializer.validated_data.get("images") or ([thumb] if thumb else [])
+        serializer.save(seller=seller, category=cat, is_approved=True, images=imgs)
 
 
 class HomeBannerViewSet(viewsets.ModelViewSet):
@@ -238,6 +261,8 @@ def checkout_view(request):
     else:
         for row in items_payload:
             prod = Product.objects.filter(id=row.get("product_id")).first()
+            if not prod and row.get("title"):
+                prod = Product.objects.filter(title__iexact=str(row.get("title")).strip()).first()
             try:
                 qty = int(row.get("quantity", 1))
             except (TypeError, ValueError):
@@ -246,6 +271,8 @@ def checkout_view(request):
                 return Response({"error": "Quantity must be between 1 and 50."}, status=400)
             if prod:
                 resolved_items.append((prod, qty, _sanitize_plain(row.get("selected_size", ""), 20), _sanitize_plain(row.get("selected_color", ""), 30)))
+    if not resolved_items:
+        return Response({"error": "Selected product was refreshed in catalog. Please pull-to-refresh Home and order again."}, status=400)
 
     total_mrp = sum(p.mrp * q for p, q, _, _ in resolved_items)
     product_subtotal = sum(p.selling_price * q for p, q, _, _ in resolved_items)
@@ -1204,7 +1231,7 @@ def delivery_verify_pickup_view(request, order_id):
     if not order:
         return Response({"error": "Order not found"}, status=404)
 
-    entered_otp = str(request.data.get("pickup_otp") or "").strip()
+    entered_otp = str(request.data.get("pickup_otp") or request.data.get("otp") or "").strip()
     scanned_qr = str(request.data.get("qr_code") or "").strip()
 
     valid = False

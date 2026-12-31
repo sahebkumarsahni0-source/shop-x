@@ -2,17 +2,26 @@ from django.apps import AppConfig
 
 
 def _ensure_v4_schema():
-    """Universally syncs any missing tables or additive columns across all core models on PostgreSQL/SQLite."""
+    """Fast schema sync: checks all core tables & columns in 1 query on PostgreSQL (or introspection on SQLite)."""
     from django.apps import apps
     from django.db import connection, models
     from django.utils import timezone
 
     try:
         core_models = list(apps.get_app_config("core").get_models())
+        table_cols = {}
         with connection.cursor() as cur:
-            existing_tables = set(connection.introspection.table_names(cur))
+            if connection.vendor == "postgresql":
+                cur.execute(
+                    "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = current_schema();"
+                )
+                for tbl, col in cur.fetchall():
+                    table_cols.setdefault(tbl, set()).add(col)
+                existing_tables = set(table_cols.keys())
+            else:
+                existing_tables = set(connection.introspection.table_names(cur))
 
-        # Pass 1: Create any missing tables (schema_editor manages its own atomic DDL transaction)
+        # Pass 1: Create any missing tables
         for model in core_models:
             table = model._meta.db_table
             if table in existing_tables:
@@ -21,6 +30,7 @@ def _ensure_v4_schema():
                 with connection.schema_editor() as editor:
                     editor.create_model(model)
                 existing_tables.add(table)
+                table_cols[table] = {f.column for f in model._meta.local_fields}
             except Exception:
                 pass
 
@@ -29,22 +39,24 @@ def _ensure_v4_schema():
             table = model._meta.db_table
             if table not in existing_tables:
                 continue
-            try:
-                with connection.cursor() as cur:
-                    existing_cols = {
-                        c.name for c in connection.introspection.get_table_description(cur, table)
-                    }
-            except Exception:
+            if table in table_cols:
+                existing_cols = table_cols[table]
+            else:
+                try:
+                    with connection.cursor() as cur:
+                        existing_cols = {
+                            c.name for c in connection.introspection.get_table_description(cur, table)
+                        }
+                except Exception:
+                    continue
+
+            missing_fields = [f for f in model._meta.local_fields if f.column not in existing_cols]
+            if not missing_fields:
                 continue
 
-            for field in model._meta.local_fields:
-                if field.column in existing_cols:
-                    continue
+            for field in missing_fields:
                 orig_default = field.default
-                needs_temp_default = (
-                    not field.null
-                    and orig_default is models.NOT_PROVIDED
-                )
+                needs_temp_default = not field.null and orig_default is models.NOT_PROVIDED
                 try:
                     if needs_temp_default:
                         if isinstance(field, models.DateTimeField):
@@ -70,7 +82,6 @@ def _ensure_v4_schema():
                     if needs_temp_default:
                         field.default = orig_default
     except Exception:
-        # Never crash boot if DB isn't initialized yet (e.g. during collectstatic)
         pass
 
 

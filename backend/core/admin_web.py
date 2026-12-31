@@ -66,7 +66,7 @@ def admin_portal_data_api(request):
             "city": o.delivery_block or "Motihari",
             "pincode": o.delivery_pincode or "",
             "date": o.created_at.strftime("%d %b %Y, %I:%M %p"),
-            "amount": float(o.total_amount),
+            "amount": float(o.total_amount or 0),
             "status": o.status,
             "payment_method": o.payment_method,
         }
@@ -84,8 +84,8 @@ def admin_portal_data_api(request):
             "email": s.email,
             "phone": s.phone,
             "status": s.seller_approval_status,
-            "pending_wallet": float(w.pending_balance) if w else 0,
-            "available_wallet": float(w.available_balance) if w else 0,
+            "pending_wallet": float(w.pending_balance or 0) if w else 0,
+            "available_wallet": float(w.available_balance or 0) if w else 0,
             "pass_active": bool(sub),
         })
 
@@ -107,8 +107,8 @@ def admin_portal_data_api(request):
             "title": p.title,
             "brand": p.brand,
             "category": p.category.name if p.category else "-",
-            "price": float(p.selling_price),
-            "mrp": float(p.mrp),
+            "price": float(p.selling_price or 0),
+            "mrp": float(p.mrp or 0),
             "stock": p.stock,
             "thumb": p.thumbnail_url,
             "approved": p.is_approved,
@@ -123,7 +123,7 @@ def admin_portal_data_api(request):
             "id": c.id,
             "name": c.name,
             "slug": c.slug,
-            "commission": float(c.commission_percent),
+            "commission": float(c.commission_percent or 0),
             "products": Product.objects.filter(category=c).count(),
         }
         for c in Category.objects.all().order_by("sort_order", "name")
@@ -134,8 +134,8 @@ def admin_portal_data_api(request):
             "id": c.id,
             "code": c.code,
             "discount_percent": c.discount_percent,
-            "max_discount": float(c.max_discount),
-            "min_order": float(c.min_order_amount),
+            "max_discount": float(c.max_discount or 0),
+            "min_order": float(c.min_order_amount or 0),
             "active": c.is_active,
         }
         for c in Coupon.objects.all().order_by("-id")
@@ -158,10 +158,10 @@ def admin_portal_data_api(request):
             "pincode": z.pincode,
             "block": z.block_name,
             "sla_days": z.sla_days,
-            "cust_fee": float(z.customer_delivery_fee),
-            "free_min": float(z.free_delivery_min_order),
-            "payout": float(z.delivery_boy_base_payout),
-            "bonus": float(z.delivery_boy_extra_bonus),
+            "cust_fee": float(z.customer_delivery_fee or 0),
+            "free_min": float(z.free_delivery_min_order or 0),
+            "payout": float(z.delivery_boy_base_payout or 0),
+            "bonus": float(z.delivery_boy_extra_bonus or 0),
         }
         for z in ServiceableZone.objects.all().order_by("pincode")
     ]
@@ -185,7 +185,7 @@ def admin_portal_data_api(request):
         {
             "id": l.id,
             "type": l.entry_type,
-            "amount": float(l.amount),
+            "amount": float(l.amount or 0),
             "note": l.note,
             "date": l.created_at.strftime("%d %b, %I:%M %p"),
         }
@@ -198,10 +198,10 @@ def admin_portal_data_api(request):
         "company_upi_name": st.company_upi_name,
         "razorpay_key_id": st.razorpay_key_id,
         "razorpay_key_secret": st.razorpay_key_secret,
-        "platform_commission_percent": float(st.platform_commission_percent),
-        "default_delivery_boy_payout": float(st.default_delivery_boy_payout),
-        "free_delivery_min_order": float(st.free_delivery_min_order),
-        "seller_subscription_price": float(st.seller_subscription_price),
+        "platform_commission_percent": float(st.platform_commission_percent or 0),
+        "default_delivery_boy_payout": float(st.default_delivery_boy_payout or 0),
+        "free_delivery_min_order": float(st.free_delivery_min_order or 0),
+        "seller_subscription_price": float(st.seller_subscription_price or 0),
         "food_order_open_hour": st.food_order_open_hour,
         "food_order_close_hour": st.food_order_close_hour,
         "vton_provider": st.vton_provider,
@@ -492,7 +492,7 @@ ADMIN_PORTAL_HTML = r"""<!DOCTYPE html>
     <div class="crumb">ShopX Admin / <b id="pageTitle">Dashboard Overview</b></div>
     <input class="search" id="globalSearch" placeholder="Search orders, sellers, PIN codes, products..." oninput="renderTab()" />
     <a href="/delivery/" target="_blank" class="btn">Delivery Portal</a>
-    <button class="btn" style="background:#FACC15;color:#0F172A;font-weight:800" onclick="seed100Products()">Seed 100 Products</button> <button class="btn btn-primary" onclick="loadData()">Refresh</button>
+    <button class="btn" style="background:#FACC15;color:#0F172A;font-weight:800" id="seed100Btn" onclick="seed100Products(this)">Seed 100 Products</button> <button class="btn btn-primary" onclick="loadData()">Refresh</button>
   </header>
   <section class="content" id="content"></section>
 </main>
@@ -516,16 +516,26 @@ const TABS = [
 ];
 let STATE = null, TAB = "dashboard", TOKEN = localStorage.getItem("shopx_adm_token") || "";
 
-async function seed100Products(){
+async function seed100Products(btn){
   if(!confirm("Delete old broken products and load 100 fresh verified products under sahebkumarsahni0@gmail.com?")) return;
-  const r = await fetch("/api/admin-panel/seed-100-products/", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
-    body: JSON.stringify({ reset: true })
-  });
-  const d = await r.json();
-  alert(d.message || d.error || "Done!");
-  loadData();
+  const el = btn || document.getElementById("seed100Btn");
+  if(el){ el.disabled = true; el.textContent = "Seeding 100..."; }
+  try {
+    const r = await fetch("/api/admin-panel/seed-100-products/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
+      body: JSON.stringify({ reset: true })
+    });
+    const txt = await r.text();
+    let d = {};
+    try { d = JSON.parse(txt); } catch(_) { d = { error: "Server HTTP " + r.status }; }
+    alert(d.message || d.error || "100 Products Seeded!");
+    await loadData();
+  } catch(e) {
+    alert("Could not reach server: " + e.message);
+  } finally {
+    if(el){ el.disabled = false; el.textContent = "Seed 100 Products"; }
+  }
 }
 function buildNav(){
   document.getElementById("navMenu").innerHTML = TABS.map(([id,lbl,ico]) =>

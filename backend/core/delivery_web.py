@@ -176,8 +176,8 @@ DELIVERY_PORTAL_HTML = """<!DOCTYPE html>
           <input id="suPhone" class="inp" placeholder="Mobile Number (10 digits)" />
           <input id="suBlock" class="inp" placeholder="Area / Block (e.g. Motihari / Bijulpur)" />
         </div>
-        <input id="authUser" class="inp" type="email" autocomplete="email" placeholder="Gmail Address (e.g. partner@gmail.com)" />
-        <input id="authPass" class="inp" type="password" placeholder="Password" />
+        <input id="authUser" autocomplete="off" class="inp" type="email" autocomplete="email" placeholder="Gmail Address (e.g. partner@gmail.com)" />
+        <input id="authPass" autocomplete="new-password" class="inp" type="password" placeholder="Password" />
         <button id="authBtn" class="btn-gold" onclick="submitAuth()">Login as Delivery Partner &#8594;</button>
         <div style="text-align:center;margin-top:12px;font-size:12px;color:var(--mut)">
           ShopX Super Admin? <a href="/admin-portal/" style="color:var(--blue);font-weight:800;text-decoration:none">Open Admin Login &#8594;</a>
@@ -359,9 +359,14 @@ async function submitAuth() {
         password,
         role: "DELIVERY",
       };
+  const btn = document.getElementById("authBtn");
+  const prevTxt = btn ? btn.innerHTML : "";
+  if (btn) { btn.disabled = true; btn.textContent = AUTH_MODE === "login" ? "Signing in..." : "Creating Partner ID..."; }
   try {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    const d = await r.json();
+    const raw = await r.text();
+    let d = {};
+    try { d = JSON.parse(raw); } catch(_) { d = { error: "Server returned HTTP " + r.status + ". Please try again." }; }
     if (!r.ok) { errEl.textContent = d.error || "Authentication failed."; errEl.classList.remove("hidden"); return; }
     if (d.user && d.user.role !== "DELIVERY" && d.user.role !== "ADMIN") { errEl.textContent = "This portal is only for Delivery Partners. Use Create Partner ID with your Gmail."; errEl.classList.remove("hidden"); return; }
     TOKEN = d.access;
@@ -370,8 +375,10 @@ async function submitAuth() {
     localStorage.setItem("shopx_del_user", JSON.stringify(USER));
     showApp();
   } catch (e) {
-    errEl.textContent = "Network error. Try again.";
+    errEl.textContent = "Connection error: " + (e && e.message ? e.message : "Please retry.");
     errEl.classList.remove("hidden");
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = prevTxt; }
   }
 }
 

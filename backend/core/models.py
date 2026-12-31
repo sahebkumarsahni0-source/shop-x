@@ -137,6 +137,7 @@ class Product(models.Model):
     brand = models.CharField(max_length=80, blank=True)
     description = models.TextField(blank=True)
     highlights = models.JSONField(default=list, blank=True)
+    warranty_text = models.CharField(max_length=80, blank=True, default="")
     mrp = models.DecimalField(max_digits=10, decimal_places=2)
     selling_price = models.DecimalField(max_digits=10, decimal_places=2)
     gst_percent = models.DecimalField(max_digits=5, decimal_places=2, default=Decimal("0.00"))

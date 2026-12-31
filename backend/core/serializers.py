@@ -69,7 +69,9 @@ class HomeBannerSerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     discount_percent = serializers.IntegerField(read_only=True)
     category_name = serializers.CharField(source="category.name", read_only=True)
+    category_slug = serializers.CharField(source="category.slug", read_only=True)
     seller_name = serializers.CharField(source="seller.shop_name", read_only=True)
+    category = serializers.PrimaryKeyRelatedField(queryset=Category.objects.all(), required=False, allow_null=True)
 
     class Meta:
         model = Product

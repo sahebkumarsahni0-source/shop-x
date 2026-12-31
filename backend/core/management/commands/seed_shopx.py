@@ -10,11 +10,11 @@ def run_shopx_seed(reset_products=False):
     _ensure_v4_schema()
     """Seeds default accounts, zones, banners, coupons, and 100 fresh products owned by sahebkumarsahni0@gmail.com."""
     # 1. Core Accounts
-    admin, _ = User.objects.get_or_create(
+    admin, admin_created = User.objects.get_or_create(
         username="admin@shopx.in",
         defaults={"email": "admin@shopx.in", "first_name": "ShopX Admin", "role": "ADMIN", "is_staff": True, "is_superuser": True},
     )
-    if not admin.has_usable_password():
+    if admin_created or not admin.has_usable_password():
         admin.set_password("admin123")
         admin.save()
 
@@ -39,11 +39,11 @@ def run_shopx_seed(reset_products=False):
     saheb_seller.save()
     SellerWallet.objects.get_or_create(seller=saheb_seller)
 
-    delivery, _ = User.objects.get_or_create(
+    delivery, del_created = User.objects.get_or_create(
         username="delivery@shopx.in",
         defaults={"email": "delivery@shopx.in", "phone": "9876543210", "first_name": "Rahul Delivery", "role": "DELIVERY", "assigned_block": "Motihari"},
     )
-    if not delivery.has_usable_password():
+    if del_created or not delivery.has_usable_password():
         delivery.set_password("delivery123")
         delivery.save()
 
@@ -85,35 +85,45 @@ def run_shopx_seed(reset_products=False):
     Coupon.objects.get_or_create(code="SHOPX10", defaults={"discount_percent": 10, "max_discount": Decimal("500.00"), "min_order_amount": Decimal("499.00"), "is_active": True})
     Coupon.objects.get_or_create(code="MOTIHARI20", defaults={"discount_percent": 20, "max_discount": Decimal("1000.00"), "min_order_amount": Decimal("999.00"), "is_active": True})
 
-    # 6. Replace / Seed 100 Fresh Verified Products (ALL owned by sahebkumarsahni0@gmail.com!)
+    # Update stale banner copy if needed
+    HomeBanner.objects.filter(subtitle__icontains="55+").update(subtitle="100+ Top Branded Products · Motihari Express")
+
+    # 6. Replace / Seed 100 Fresh Verified Products in 1 fast bulk_create (< 0.5s!)
     if reset_products:
         Product.objects.all().delete()
 
-    created_count = 0
+    existing_titles = set(Product.objects.values_list("title", flat=True))
+    to_create = []
     for item in SEED_PRODUCTS:
+        if item["title"] in existing_titles:
+            continue
         cat = cat_map.get(item["category_slug"])
-        obj, created = Product.objects.update_or_create(
-            title=item["title"],
-            defaults={
-                "seller": saheb_seller,
-                "category": cat,
-                "brand": item["brand"],
-                "description": f"{item['brand']} {item['title']} — 100% genuine product with fast ShopX Motihari delivery and easy replacement.",
-                "mrp": Decimal(str(item["mrp"])),
-                "selling_price": Decimal(str(item["selling_price"])),
-                "stock": 40,
-                "sizes": item["sizes"],
-                "colors": item["colors"],
-                "thumbnail_url": item["thumbnail_url"],
-                "images": [item["thumbnail_url"]],
-                "rating": Decimal(str(item["rating"])),
-                "supports_foot_scanner": item["supports_foot_scanner"],
-                "supports_cloth_tryon": item["supports_cloth_tryon"],
-                "is_approved": True,
-            },
+        to_create.append(
+            Product(
+                title=item["title"],
+                seller=saheb_seller,
+                category=cat,
+                brand=item["brand"],
+                description=f"{item['brand']} {item['title']} — 100% genuine product with fast ShopX Motihari delivery and easy replacement.",
+                mrp=Decimal(str(item["mrp"])),
+                selling_price=Decimal(str(item["selling_price"])),
+                stock=40,
+                sizes=item["sizes"],
+                colors=item["colors"],
+                thumbnail_url=item["thumbnail_url"],
+                images=[item["thumbnail_url"]],
+                rating=Decimal(str(item["rating"])),
+                supports_foot_scanner=item["supports_foot_scanner"],
+                supports_cloth_tryon=item["supports_cloth_tryon"],
+                warranty_text=("1 Year Brand Warranty" if item["category_slug"] in ("mobiles", "electronics") else ("1 Year Manufacturer Warranty" if item["category_slug"] == "home" else ("30 Days Brand Warranty" if item["category_slug"] == "shoes" else ("Freshly Prepared · 1-Hr Delivery" if item["category_slug"] == "food" else "")))),
+                is_approved=True,
+                is_flash_deal=(item["id"] <= 20),
+                is_best_offer=(item["discount_percent"] >= 45),
+            )
         )
-        if created:
-            created_count += 1
+    if to_create:
+        Product.objects.bulk_create(to_create, batch_size=100)
+    created_count = len(to_create)
     return {"total_products": Product.objects.count(), "newly_created": created_count, "seller_email": saheb_seller.email}
 
 
